@@ -232,7 +232,6 @@ const Login = () => {
     }
 
     const { header, button, component: StepComponent } = LOGIN_STEP_CONFIG[currentStep]
-    const DynamicStepComponent = StepComponent as React.ComponentType<Record<string, unknown>>
 
     return (
         <div
@@ -249,7 +248,7 @@ const Login = () => {
                 </div>
 
                 <div className='flex-1 w-full flex flex-col items-center justify-center gap-2'>
-                    <DynamicStepComponent
+                    <StepComponent
                         email={email}
                         onEmailChange={setEmail}
                         code={code}
