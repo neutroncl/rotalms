@@ -1,31 +1,28 @@
-
-import { ArrowRight } from 'lucide-react'
-import React from 'react'
-import { Button } from '../ui/button'
+import { Button } from '@/components/ui/button'
 
 interface LoginFooterProps {
-    buttonText: string
-    onClick: () => void
-
-    extra?: React.ReactNode
-
+  formId?: string
+  buttonText: string
+  disabled?: boolean
 }
 
-
 const LoginFooter = ({
-    buttonText,
-    onClick,
-    extra
+  formId = 'login-step-form',
+  buttonText,
+  disabled = false,
 }: LoginFooterProps) => {
-    return (
-        <div className='flex flex-col gap-2 w-full'>
-            <div>{extra}</div>
-            <Button className='rounded-full w-full p-6x' onClick={onClick}>
-                {buttonText}
-                <ArrowRight />
-            </Button>
-        </div>
-    )
+  return (
+    <div className='w-full flex flex-col items-center gap-3'>
+      <Button
+        type='submit'
+        form={formId}
+        disabled={disabled}
+        className='w-full h-12 rounded-full text-sm font-medium'
+      >
+        {buttonText}
+      </Button>
+    </div>
+  )
 }
 
 export default LoginFooter

@@ -27,7 +27,7 @@ const EnterEmailStep = ({
         <InputGroupInput
           id='email'
           type='email'
-          placeholder='e.g. hussein@example.com'
+          placeholder='e.g. moein@neutroncl.com'
           value={email}
           disabled={disabled}
           onChange={(e) => onEmailChange(e.target.value)}

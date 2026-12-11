@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 
 import pageBg from '@/public/login/gradient-bg.png'
@@ -127,6 +127,7 @@ const Login = () => {
     const [secondsLeft, setSecondsLeft] = useState(59)
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
+    const submittingRef = useRef(false)
 
     useEffect(() => {
         if (currentStep !== 'otp' || secondsLeft <= 0) return
@@ -177,7 +178,7 @@ const Login = () => {
             if (!isProfileComplete(data)) {
                 setCurrentStep('reg')
             } else {
-                window.location.href = '/'
+                window.location.replace('/')
             }
         } catch (err) {
             setError(
@@ -211,7 +212,7 @@ const Login = () => {
             )
 
             saveJwtTokens(data)
-            window.location.href = '/'
+            window.location.replace('/')
         } catch (err) {
             setError(err instanceof Error ? err.message : 'Failed to complete profile.')
         } finally {
@@ -225,21 +226,31 @@ const Login = () => {
         setCurrentStep('email')
     }
 
-    const setStep = () => {
-        if (loading) return
-        switch (currentStep) {
-            case 'email':
-                void handleRequestOtp()
-                break
-            case 'otp':
-                void handleVerifyOtp()
-                break
-            case 'reg':
-                void handleCompleteRegistration()
-                break
-            default:
-                setCurrentStep('email')
+    const runCurrentStep = async () => {
+        if (loading || submittingRef.current) return
+        submittingRef.current = true
+        try {
+            switch (currentStep) {
+                case 'email':
+                    await handleRequestOtp()
+                    break
+                case 'otp':
+                    await handleVerifyOtp()
+                    break
+                case 'reg':
+                    await handleCompleteRegistration()
+                    break
+                default:
+                    setCurrentStep('email')
+            }
+        } finally {
+            submittingRef.current = false
         }
+    }
+
+    const handleFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault()
+        void runCurrentStep()
     }
 
     const { header, button, component: StepComponent } = LOGIN_STEP_CONFIG[currentStep]
@@ -249,7 +260,9 @@ const Login = () => {
             className='h-full min-h-screen w-full flex items-center justify-center bg-cover bg-center'
             style={{ backgroundImage: `url(${pageBg.src})` }}
         >
-            <div
+            <form
+                id='login-step-form'
+                onSubmit={handleFormSubmit}
                 className='flex flex-col h-[35rem] w-xl rounded-4xl items-center gap-10x p-10x bg-cover bg-center'
                 style={{ backgroundImage: `url(${contentBg.src})` }}
             >
@@ -278,16 +291,17 @@ const Login = () => {
                         error={error}
                         disabled={loading}
                     />
-                    {currentStep !== 'otp' && error ? (
+                    {error ? (
                         <p className='text-sm text-red-500 text-center'>{error}</p>
                     ) : null}
                 </div>
 
                 <LoginFooter
-                    onClick={setStep}
+                    formId='login-step-form'
+                    disabled={loading}
                     buttonText={loading ? 'Please wait...' : button.text}
                 />
-            </div>
+            </form>
         </div>
     )
 }

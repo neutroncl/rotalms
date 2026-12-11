@@ -1,13 +1,10 @@
-import { Button } from "@/components/ui/button"
-import { ArrowRight } from "lucide-react"
+import AuthGate from '@/components/auth/auth-gate'
+import DashboardShell from '@/components/dashboard/dashboard-shell'
 
-export default function Page() {
+export default function HomePage() {
   return (
-    <div>
-      <Button className="mb-2">ROTA <ArrowRight /></Button>
-      <div className="font-mono text-xs text-muted-foreground">
-        (Press <kbd>d</kbd> to toggle dark mode)
-      </div>
-    </div>
+    <AuthGate>
+      <DashboardShell />
+    </AuthGate>
   )
 }
