@@ -1,49 +1,57 @@
-import { ComponentType } from 'react'
-
+import type { ComponentType } from 'react'
 import EnterEmailStep from './enter-email'
 import VerifyOTPStep from './verify-otp'
 import CompleteRegistrationStep from './complete-reg'
-import { LOGIN_STEPS } from '@/types/auth'
+import type { LOGIN_STEPS } from '@/types/auth'
 
-
-interface LoginStepConfig {
-    header: {
-        title: string
-        desc: string
-    }
-    button: {
-        text: string
-    }
-    component: ComponentType
+export interface LoginStepProps {
+  email: string
+  onEmailChange: (value: string) => void
+  code: string
+  onCodeChange: (value: string) => void
+  firstName: string
+  onFirstNameChange: (value: string) => void
+  lastName: string
+  onLastNameChange: (value: string) => void
+  secondsLeft: number
+  onResend: () => void
+  disabled?: boolean
 }
 
-export const LOGIN_STEP_CONFIG: Record<LOGIN_STEPS, LoginStepConfig> = {
+export interface LoginStepConfigItem {
+  header: {
+    title: string
+    desc: string
+  }
+  button: {
+    text: string
+  }
+  component: ComponentType<LoginStepProps>
+}
 
-    email: {
-        header: {
-            title: 'Welcome to ROTA',
-            desc: 'Enter your email to receive a one-time verification code.',
-        },
-        button: { text: 'Send Code' },
-        component: EnterEmailStep,
+export const LOGIN_STEP_CONFIG: Record<LOGIN_STEPS, LoginStepConfigItem> = {
+  email: {
+    header: {
+      title: '...',
+      desc: '...',
     },
-
-    otp: {
-        header: {
-            title: 'Check your Inbox',
-            desc: 'Enter the 6-digit code we sent to your email address.',
-        },
-        button: { text: 'Verify Code' },
-        component: VerifyOTPStep,
+    button: { text: 'Send Code' },
+    component: EnterEmailStep,
+  },
+  otp: {
+    header: {
+      title: '...',
+      desc: '...',
     },
-
-    reg: {
-        header: {
-            title: 'Complete your profile',
-            desc: 'Tell us a bit about yourself to finish setting up your account.',
-        },
-        button: { text: 'Register' },
-        component: CompleteRegistrationStep,
+    button: { text: 'Verify Code' },
+    component: VerifyOTPStep,
+  },
+  reg: {
+    header: {
+      title: '...',
+      desc: '...',
     },
-
+    button: { text: 'Complete Profile' },
+    component: CompleteRegistrationStep,
+  },
 }
