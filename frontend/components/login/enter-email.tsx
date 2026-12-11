@@ -1,27 +1,34 @@
 import React from 'react'
 import { Label } from '../ui/label'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '../ui/input-group'
-import { AlignLeft, Mail } from 'lucide-react'
-
+import { Mail } from 'lucide-react'
 import { FormFieldIcon } from '../ui/form-field'
 
-const EnterEmailStep = () => {
-    return (
-        <div className='flex flex-col gap-2x w-full '>
+interface EnterEmailStepProps {
+  email: string
+  onEmailChange: (value: string) => void
+  disabled?: boolean
+}
 
-            <Label>Email Address</Label>
-            <InputGroup className=" py-6x rounded-full">
-                <InputGroupAddon className='mr-2x'>
-                    <FormFieldIcon icon={Mail} />
-                </InputGroupAddon>
-                <InputGroupInput
-                    id="subject"
-                    placeholder="e.g. hussein@example.com"
-
-                />
-            </InputGroup>
-        </div>
-    )
+const EnterEmailStep = ({ email, onEmailChange, disabled = false }: EnterEmailStepProps) => {
+  return (
+    <div className='flex flex-col gap-2x w-full'>
+      <Label htmlFor="email">Email Address</Label>
+      <InputGroup className="py-6x rounded-full">
+        <InputGroupAddon className='mr-2x'>
+          <FormFieldIcon icon={Mail} />
+        </InputGroupAddon>
+        <InputGroupInput
+          id="email"
+          type="email"
+          placeholder="e.g. hussein@example.com"
+          value={email}
+          disabled={disabled}
+          onChange={(e) => onEmailChange(e.target.value)}
+        />
+      </InputGroup>
+    </div>
+  )
 }
 
 export default EnterEmailStep
