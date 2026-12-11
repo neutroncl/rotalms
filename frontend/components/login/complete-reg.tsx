@@ -19,31 +19,36 @@ const CompleteRegistrationStep = ({
   disabled = false,
 }: CompleteRegistrationStepProps) => {
   return (
-    <div className='flex flex-col gap-4x w-full'>
-      <div className='flex flex-col gap-2x'>
-        <Label htmlFor="first-name">First Name</Label>
-        <InputGroup className="py-6x rounded-full">
+    <div className='flex flex-col gap-4 w-full'>
+      <div className='flex flex-col gap-2'>
+        <Label htmlFor='first-name' className='text-xs font-medium text-foreground'>
+          First Name
+        </Label>
+        <InputGroup className='h-12 rounded-full bg-white/90 border border-border/70 px-3'>
           <InputGroupAddon className='mr-2'>
             <FormFieldIcon icon={User} />
           </InputGroupAddon>
           <InputGroupInput
-            id="first-name"
-            placeholder="e.g. hussen"
+            id='first-name'
+            placeholder='e.g. Hossein'
             value={firstName}
             disabled={disabled}
             onChange={(e) => onFirstNameChange(e.target.value)}
           />
         </InputGroup>
       </div>
-      <div className='flex flex-col gap-2x'>
-        <Label htmlFor="last-name">Last Name</Label>
-        <InputGroup className="py-6x rounded-full">
+
+      <div className='flex flex-col gap-2'>
+        <Label htmlFor='last-name' className='text-xs font-medium text-foreground'>
+          Last Name
+        </Label>
+        <InputGroup className='h-12 rounded-full bg-white/90 border border-border/70 px-3'>
           <InputGroupAddon className='mr-2'>
             <FormFieldIcon icon={User} />
           </InputGroupAddon>
           <InputGroupInput
-            id="last-name"
-            placeholder="e.g. Valizadeh"
+            id='last-name'
+            placeholder='e.g. Valizadeh'
             value={lastName}
             disabled={disabled}
             onChange={(e) => onLastNameChange(e.target.value)}

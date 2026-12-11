@@ -15,6 +15,8 @@ export interface LoginStepProps {
   onLastNameChange: (value: string) => void
   secondsLeft: number
   onResend: () => void
+  onEditEmail?: () => void
+  error?: string | null
   disabled?: boolean
 }
 
@@ -29,29 +31,38 @@ export interface LoginStepConfigItem {
   component: ComponentType<LoginStepProps>
 }
 
+export function maskEmail(email: string): string {
+  const trimmed = email.trim()
+  const [local, domain] = trimmed.split('@')
+  if (!local || !domain) return trimmed || 'h***n@example.com'
+  const first = local[0] ?? 'h'
+  const last = local.length > 1 ? local[local.length - 1] : 'n'
+  return `${first}***${last}@${domain}`
+}
+
 export const LOGIN_STEP_CONFIG: Record<LOGIN_STEPS, LoginStepConfigItem> = {
   email: {
     header: {
-      title: '...',
-      desc: '...',
+      title: 'Welcome To ROTA',
+      desc: 'Enter your email to receive a one-time verification code.',
     },
     button: { text: 'Send Code' },
     component: EnterEmailStep,
   },
   otp: {
     header: {
-      title: '...',
-      desc: '...',
+      title: 'Check your Inbox',
+      desc: "We've sent a 6-digit code to",
     },
-    button: { text: 'Verify Code' },
+    button: { text: 'Verify & Login' },
     component: VerifyOTPStep,
   },
   reg: {
     header: {
-      title: '...',
-      desc: '...',
+      title: 'Welcome To ROTA',
+      desc: 'Enter your email to receive a one-time verification code.',
     },
-    button: { text: 'Complete Profile' },
+    button: { text: 'Register' },
     component: CompleteRegistrationStep,
   },
 }

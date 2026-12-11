@@ -10,7 +10,7 @@ import logo from '@/public/logo-dark.png'
 import LoginHeader from '@/components/login/header'
 import LoginFooter from '@/components/login/footer'
 
-import { LOGIN_STEP_CONFIG } from '@/components/login/config'
+import { LOGIN_STEP_CONFIG, maskEmail } from '@/components/login/config'
 import { LOGIN_STEPS } from '@/types/auth'
 import { AUTH_ENDPOINTS } from '@/lib/api/endpoints/auth'
 
@@ -148,6 +148,7 @@ const Login = () => {
         try {
             await callAuthEndpoint(AUTH_ENDPOINTS.REQUEST_OTP, { email: cleanEmail })
             setEmail(cleanEmail)
+            setCode('')
             setSecondsLeft(59)
             setCurrentStep('otp')
         } catch (err) {
@@ -160,7 +161,7 @@ const Login = () => {
     const handleVerifyOtp = async () => {
         setError(null)
         if (code.length < 6) {
-            setError('Please enter the 6-digit verification code.')
+            setError('The entered code is incorrect.')
             return
         }
 
@@ -179,7 +180,11 @@ const Login = () => {
                 window.location.href = '/'
             }
         } catch (err) {
-            setError(err instanceof Error ? err.message : 'Invalid verification code.')
+            setError(
+                err instanceof Error && err.message
+                    ? err.message
+                    : 'The entered code is incorrect.'
+            )
         } finally {
             setLoading(false)
         }
@@ -214,6 +219,12 @@ const Login = () => {
         }
     }
 
+    const handleEditEmail = () => {
+        setError(null)
+        setCode('')
+        setCurrentStep('email')
+    }
+
     const setStep = () => {
         if (loading) return
         switch (currentStep) {
@@ -242,9 +253,13 @@ const Login = () => {
                 className='flex flex-col h-[35rem] w-xl rounded-4xl items-center gap-10x p-10x bg-cover bg-center'
                 style={{ backgroundImage: `url(${contentBg.src})` }}
             >
-                <div className='flex flex-col items-center gap-10x'>
+                <div className='flex flex-col items-center gap-6'>
                     <Image src={logo} alt='Logo' />
-                    <LoginHeader title={header.title} desc={header.desc} />
+                    <LoginHeader
+                        title={header.title}
+                        desc={header.desc}
+                        maskedEmail={currentStep === 'otp' ? maskEmail(email) : undefined}
+                    />
                 </div>
 
                 <div className='flex-1 w-full flex flex-col items-center justify-center gap-2'>
@@ -259,9 +274,13 @@ const Login = () => {
                         onLastNameChange={setLastName}
                         secondsLeft={secondsLeft}
                         onResend={handleRequestOtp}
+                        onEditEmail={handleEditEmail}
+                        error={error}
                         disabled={loading}
                     />
-                    {error && <p className='text-sm text-red-500 text-center'>{error}</p>}
+                    {currentStep !== 'otp' && error ? (
+                        <p className='text-sm text-red-500 text-center'>{error}</p>
+                    ) : null}
                 </div>
 
                 <LoginFooter

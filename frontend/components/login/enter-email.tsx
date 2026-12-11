@@ -10,18 +10,24 @@ interface EnterEmailStepProps {
   disabled?: boolean
 }
 
-const EnterEmailStep = ({ email, onEmailChange, disabled = false }: EnterEmailStepProps) => {
+const EnterEmailStep = ({
+  email,
+  onEmailChange,
+  disabled = false,
+}: EnterEmailStepProps) => {
   return (
-    <div className='flex flex-col gap-2x w-full'>
-      <Label htmlFor="email">Email Address</Label>
-      <InputGroup className="py-6x rounded-full">
-        <InputGroupAddon className='mr-2x'>
+    <div className='flex flex-col gap-2 w-full'>
+      <Label htmlFor='email' className='text-xs font-medium text-foreground'>
+        Email Address
+      </Label>
+      <InputGroup className='h-12 rounded-full bg-white/90 border border-border/70 px-3'>
+        <InputGroupAddon className='mr-2'>
           <FormFieldIcon icon={Mail} />
         </InputGroupAddon>
         <InputGroupInput
-          id="email"
-          type="email"
-          placeholder="e.g. hussein@example.com"
+          id='email'
+          type='email'
+          placeholder='e.g. hussein@example.com'
           value={email}
           disabled={disabled}
           onChange={(e) => onEmailChange(e.target.value)}
