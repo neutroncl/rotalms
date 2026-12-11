@@ -14,6 +14,16 @@ import { LOGIN_STEP_CONFIG } from '@/components/login/config'
 import { LOGIN_STEPS } from '@/types/auth'
 import { AUTH_ENDPOINTS } from '@/lib/api/endpoints/auth'
 
+type JsonRecord = Record<string, unknown>
+
+function asRecord(value: unknown): JsonRecord | null {
+    return typeof value === 'object' && value !== null ? (value as JsonRecord) : null
+}
+
+function asNonEmptyString(value: unknown): string | null {
+    return typeof value === 'string' && value.length > 0 ? value : null
+}
+
 function getApiBaseUrl(): string {
     const raw = process.env.NEXT_PUBLIC_API_BASE_URL?.trim()
     if (!raw) {
@@ -31,40 +41,48 @@ function getStoredAccessToken(): string | null {
     )
 }
 
-function saveJwtTokens(payload: Record<string, any>) {
+function saveJwtTokens(payload: JsonRecord) {
     if (typeof window === 'undefined') return
-    const access =
-        payload.access ??
-        payload.access_token ??
-        payload.tokens?.access ??
-        payload.data?.access
-    const refresh =
-        payload.refresh ??
-        payload.refresh_token ??
-        payload.tokens?.refresh ??
-        payload.data?.refresh
+    const tokensObj = asRecord(payload.tokens)
+    const dataObj = asRecord(payload.data)
 
-    if (typeof access === 'string' && access) {
+    const access =
+        asNonEmptyString(payload.access) ??
+        asNonEmptyString(payload.access_token) ??
+        asNonEmptyString(tokensObj?.access) ??
+        asNonEmptyString(dataObj?.access)
+
+    const refresh =
+        asNonEmptyString(payload.refresh) ??
+        asNonEmptyString(payload.refresh_token) ??
+        asNonEmptyString(tokensObj?.refresh) ??
+        asNonEmptyString(dataObj?.refresh)
+
+    if (access) {
         localStorage.setItem('access_token', access)
     }
-    if (typeof refresh === 'string' && refresh) {
+    if (refresh) {
         localStorage.setItem('refresh_token', refresh)
     }
 }
 
-function isProfileComplete(payload: Record<string, any>): boolean {
+function isProfileComplete(payload: JsonRecord): boolean {
+    const userObj = asRecord(payload.user)
+    const dataObj = asRecord(payload.data)
+    const dataUserObj = asRecord(dataObj?.user)
+
     if (typeof payload.profile_complete === 'boolean') return payload.profile_complete
-    if (typeof payload.user?.profile_complete === 'boolean') return payload.user.profile_complete
-    if (typeof payload.data?.profile_complete === 'boolean') return payload.data.profile_complete
-    if (typeof payload.data?.user?.profile_complete === 'boolean') {
-        return payload.data.user.profile_complete
+    if (typeof userObj?.profile_complete === 'boolean') return userObj.profile_complete
+    if (typeof dataObj?.profile_complete === 'boolean') return dataObj.profile_complete
+    if (typeof dataUserObj?.profile_complete === 'boolean') {
+        return dataUserObj.profile_complete
     }
     return true
 }
 
 async function callAuthEndpoint<T>(
     endpoint: { method: string; path: string; requiresAuth?: boolean },
-    payload?: Record<string, unknown>
+    payload?: JsonRecord
 ): Promise<T> {
     const baseUrl = getApiBaseUrl()
     const url = `${baseUrl}${endpoint.path}`
@@ -86,16 +104,18 @@ async function callAuthEndpoint<T>(
         body: payload ? JSON.stringify(payload) : undefined,
     })
 
-    const data = await res.json().catch(() => ({}))
+    const rawData: unknown = await res.json().catch(() => ({}))
+    const data = asRecord(rawData) ?? {}
+
     if (!res.ok) {
         const msg =
-            (data as { detail?: string; message?: string })?.detail ||
-            (data as { detail?: string; message?: string })?.message ||
+            asNonEmptyString(data.detail) ||
+            asNonEmptyString(data.message) ||
             `Request failed (${res.status})`
         throw new Error(msg)
     }
 
-    return data as T
+    return rawData as T
 }
 
 const Login = () => {
@@ -146,7 +166,7 @@ const Login = () => {
 
         setLoading(true)
         try {
-            const data = await callAuthEndpoint<Record<string, any>>(
+            const data = await callAuthEndpoint<JsonRecord>(
                 AUTH_ENDPOINTS.VERIFY_OTP,
                 { email, code }
             )
@@ -177,7 +197,7 @@ const Login = () => {
 
         setLoading(true)
         try {
-            const data = await callAuthEndpoint<Record<string, any>>(
+            const data = await callAuthEndpoint<JsonRecord>(
                 AUTH_ENDPOINTS.UPDATE_PROFILE_PARTIAL,
                 {
                     first_name: cleanFirst,
