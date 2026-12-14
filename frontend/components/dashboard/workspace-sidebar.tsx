@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useEffect, useState, useSyncExternalStore, type CSSProperties } from 'react'
 import {
   X,
   ArrowRight,
@@ -71,6 +71,21 @@ const DEFAULT_NAV_ITEMS: WorkspaceNavItem[] = [
   },
 ]
 
+function subscribeHtmlDarkClass(callback: () => void) {
+  if (typeof document === 'undefined') return () => {}
+  const observer = new MutationObserver(callback)
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['class'],
+  })
+  return () => observer.disconnect()
+}
+
+function getHtmlDarkClassSnapshot(): boolean {
+  if (typeof document === 'undefined') return false
+  return document.documentElement.classList.contains('dark')
+}
+
 export default function WorkspaceSidebar({
   open,
   onClose,
@@ -86,27 +101,23 @@ export default function WorkspaceSidebar({
   onInvoicesClick,
   onLogoutClick,
 }: WorkspaceSidebarProps) {
-  const [logoSrc, setLogoSrc] = useState(logoUrl || DEFAULT_LOGO_SRC)
-  const [imgSrc, setImgSrc] = useState(avatarUrl || DEFAULT_AVATAR_SRC)
-  const [internalDark, setInternalDark] = useState(false)
+  const resolvedLogoBase = logoUrl || DEFAULT_LOGO_SRC
+  const resolvedAvatarBase = avatarUrl || DEFAULT_AVATAR_SRC
 
-  useEffect(() => {
-    setLogoSrc(logoUrl || DEFAULT_LOGO_SRC)
-  }, [logoUrl])
+  const [logoOverride, setLogoOverride] = useState<{
+    base: string
+    src: string
+  } | null>(null)
+  const [avatarOverride, setAvatarOverride] = useState<{
+    base: string
+    src: string
+  } | null>(null)
 
-  useEffect(() => {
-    setImgSrc(avatarUrl || DEFAULT_AVATAR_SRC)
-  }, [avatarUrl])
-
-  useEffect(() => {
-    if (typeof darkMode === 'boolean') {
-      setInternalDark(darkMode)
-      return
-    }
-    if (typeof document !== 'undefined') {
-      setInternalDark(document.documentElement.classList.contains('dark'))
-    }
-  }, [darkMode, open])
+  const domDark = useSyncExternalStore(
+    subscribeHtmlDarkClass,
+    getHtmlDarkClassSnapshot,
+    () => false
+  )
 
   useEffect(() => {
     if (!open) return
@@ -121,7 +132,13 @@ export default function WorkspaceSidebar({
 
   if (!open) return null
 
-  const isDark = typeof darkMode === 'boolean' ? darkMode : internalDark
+  const logoSrc =
+    logoOverride?.base === resolvedLogoBase ? logoOverride.src : resolvedLogoBase
+  const imgSrc =
+    avatarOverride?.base === resolvedAvatarBase
+      ? avatarOverride.src
+      : resolvedAvatarBase
+  const isDark = typeof darkMode === 'boolean' ? darkMode : domDark
 
   const lightLogoMaskStyle: CSSProperties = {
     backgroundColor: '#30401b',
@@ -137,7 +154,6 @@ export default function WorkspaceSidebar({
 
   const handleDarkToggle = () => {
     const next = !isDark
-    setInternalDark(next)
     if (typeof document !== 'undefined') {
       document.documentElement.classList.toggle('dark', next)
     }
@@ -188,7 +204,10 @@ export default function WorkspaceSidebar({
               alt={`${brandName} logo`}
               onError={() => {
                 if (logoSrc !== FALLBACK_LOGO_SRC) {
-                  setLogoSrc(FALLBACK_LOGO_SRC)
+                  setLogoOverride({
+                    base: resolvedLogoBase,
+                    src: FALLBACK_LOGO_SRC,
+                  })
                 }
               }}
               className='h-full w-auto object-contain select-none transition duration-200 dark:grayscale dark:brightness-[0.88] dark:contrast-125 dark:opacity-100 opacity-0'
@@ -254,7 +273,12 @@ export default function WorkspaceSidebar({
               <img
                 src={imgSrc}
                 alt={userName}
-                onError={() => setImgSrc(DEFAULT_AVATAR_SRC)}
+                onError={() =>
+                  setAvatarOverride({
+                    base: resolvedAvatarBase,
+                    src: DEFAULT_AVATAR_SRC,
+                  })
+                }
                 className='w-full h-full object-cover'
               />
             </div>

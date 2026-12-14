@@ -110,18 +110,20 @@ function extractUser(raw: unknown): CurrentUser | null {
 
 export default function DashboardShell() {
   const [user, setUser] = useState<CurrentUser | null>(null)
-  const [isLoadingUser, setIsLoadingUser] = useState<boolean>(true)
+  const [fetchedForToken, setFetchedForToken] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
   const [isEditOpen, setIsEditOpen] = useState<boolean>(false)
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false)
 
   const baseUrl = getApiBaseUrl()
+  const token = getAccessToken()
 
   useEffect(() => {
-    const token = getAccessToken()
     if (!token) {
-      clearAuthAndNotify()
-      setIsLoadingUser(false)
+      queueMicrotask(() => {
+        clearAuthAndNotify()
+        setFetchedForToken('__none__')
+      })
       return
     }
 
@@ -153,15 +155,16 @@ export default function DashboardShell() {
       })
       .finally(() => {
         if (!cancelled) {
-          setIsLoadingUser(false)
+          setFetchedForToken(token)
         }
       })
 
     return () => {
       cancelled = true
     }
-  }, [baseUrl])
+  }, [baseUrl, token])
 
+  const isLoadingUser = Boolean(token) && fetchedForToken !== token
   const displayFirstName = user?.first_name?.trim() || 'Student'
   const fullDisplayName = [user?.first_name?.trim(), user?.last_name?.trim()]
     .filter(Boolean)
