@@ -1,141 +1,264 @@
-import { Award, CheckCircle2, Sparkles, SquarePen } from 'lucide-react'
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { Button } from '@/components/ui/button'
-import type { CurrentUser } from './dashboard-shell'
+'use client'
 
-const PROFILE_STATS = [
-  {
-    label: 'Enrolled',
-    value: '6',
-    icon: Sparkles,
-    badgeBg: 'bg-amber-50 text-amber-500',
-  },
-  {
-    label: 'Completed',
-    value: '35',
-    icon: CheckCircle2,
-    badgeBg: 'bg-emerald-50 text-emerald-500',
-  },
-  {
-    label: 'Certificates',
-    value: '3',
-    icon: Award,
-    badgeBg: 'bg-rose-50 text-rose-500',
-  },
-]
+import { useState } from 'react'
+import { SquarePen, Sparkles, BadgeCheck, Medal } from 'lucide-react'
 
-interface StudentProfileCardProps {
-  user?: CurrentUser | null
+export interface StudentProfileCardProps {
+  roleLabel?: string
+  fullName?: string
+  bio?: string
+  avatarUrl?: string
+  progressPercent?: number
+  enrolledCount?: number
+  completedCount?: number
+  certificatesCount?: number
+  isEditing?: boolean
   onEditClick?: () => void
+  onEditRoleClick?: () => void
 }
 
+const CONFETTI_PIECES = [
+  // Top-left cluster
+  { x: 18, y: 12, w: 7, h: 11, rot: -22, color: '#34C759' },
+  { x: 11, y: 24, w: 6, h: 9, rot: 18, color: '#FF4F8B' },
+  { x: 8, y: 36, w: 8, h: 6, rot: -35, color: '#34C759' },
+  { x: 22, y: 39, w: 7, h: 8, rot: 28, color: '#FFCC00' },
+  { x: 15, y: 53, w: 6, h: 9, rot: -14, color: '#FF4F8B' },
+  { x: 28, y: 60, w: 7, h: 10, rot: 15, color: '#0A84FF' },
+  { x: 22, y: 74, w: 9, h: 7, rot: -26, color: '#FF4F8B' },
+  { x: 27, y: 78, w: 8, h: 9, rot: 22, color: '#0A84FF' },
+
+  // Top-center cluster
+  { x: 43, y: 10, w: 7, h: 11, rot: -16, color: '#0A84FF' },
+  { x: 48, y: 12, w: 8, h: 8, rot: 32, color: '#FF4F8B' },
+  { x: 57, y: 9, w: 8, h: 9, rot: -24, color: '#AF52DE' },
+  { x: 59, y: 14, w: 6, h: 9, rot: 12, color: '#0A84FF' },
+  { x: 68, y: 14, w: 8, h: 6, rot: -19, color: '#34C759' },
+  { x: 77, y: 10, w: 7, h: 10, rot: 25, color: '#AF52DE' },
+  { x: 36, y: 26, w: 8, h: 6, rot: -28, color: '#FFCC00' },
+  { x: 76, y: 26, w: 8, h: 9, rot: 19, color: '#FF3B30' },
+  { x: 84, y: 23, w: 7, h: 8, rot: -12, color: '#AF52DE' },
+
+  // Top-right cluster
+  { x: 92, y: 29, w: 8, h: 10, rot: 24, color: '#34C759' },
+  { x: 114, y: 31, w: 8, h: 10, rot: -20, color: '#FF3B30' },
+  { x: 98, y: 42, w: 7, h: 6, rot: 14, color: '#FFCC00' },
+  { x: 107, y: 41, w: 7, h: 8, rot: -30, color: '#FF3B30' },
+  { x: 89, y: 56, w: 8, h: 9, rot: 27, color: '#34C759' },
+  { x: 85, y: 63, w: 8, h: 6, rot: -18, color: '#0A84FF' },
+  { x: 97, y: 61, w: 8, h: 6, rot: 16, color: '#AF52DE' },
+  { x: 103, y: 66, w: 8, h: 6, rot: -10, color: '#0A84FF' },
+  { x: 112, y: 58, w: 8, h: 6, rot: 22, color: '#FF4F8B' },
+  { x: 84, y: 79, w: 8, h: 7, rot: -25, color: '#FF4F8B' },
+  { x: 115, y: 76, w: 7, h: 10, rot: 18, color: '#FF3B30' },
+]
+
 export default function StudentProfileCard({
-  user,
+  roleLabel = 'Student',
+  fullName = 'Mohammad Hossein Valizadeh',
+  bio = 'UI/UX Designer focused on crafting intuitive digital experiences. I bridge the gap between user needs and business goals through research-driven design and functional prototyping. Dedicated to continuous learning and building products that matter',
+  avatarUrl = '/avatar.jpg',
+  progressPercent = 76,
+  enrolledCount = 6,
+  completedCount = 35,
+  certificatesCount = 3,
+  isEditing = false,
   onEditClick,
+  onEditRoleClick,
 }: StudentProfileCardProps) {
-  const fullName =
-    [user?.first_name, user?.last_name].filter(Boolean).join(' ').trim() ||
-    'Mohammad Hossein Valizadeh'
+  const [imgSrc, setImgSrc] = useState(avatarUrl || '/avatar.jpg')
 
-  const initials =
-    fullName
-      .split(' ')
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((part) => part[0]?.toUpperCase())
-      .join('') || 'MH'
+  const clampedProgress = Math.max(0, Math.min(100, progressPercent))
+  const ringSize = 158
+  const strokeWidth = 5.5
+  const radius = (ringSize - strokeWidth) / 2
+  const circumference = 2 * Math.PI * radius
+  const dashLength = (clampedProgress / 100) * circumference
 
-  const bioText =
-    user?.bio?.trim() ||
-    'UI/UX Designer focused on crafting intuitive digital experiences. I bridge the gap between user needs and business goals through research-driven design and functional prototyping. Dedicated to continuous learning and building products that matter'
+  // Split name nicely across two lines if it has multiple words
+  const nameParts = fullName.trim().split(/\s+/)
+  const firstLineName =
+    nameParts.length > 2 ? nameParts.slice(0, 2).join(' ') : fullName
+  const secondLineName =
+    nameParts.length > 2 ? nameParts.slice(2).join(' ') : ''
 
   return (
-    <div className='bg-card rounded-3xl overflow-hidden flex flex-col justify-between border border-border/50 h-full'>
-      <div className='relative'>
-        {/* Top soft confetti gradient header */}
-        <div className='h-36 w-full bg-gradient-to-br from-lime-100/70 via-emerald-50/40 to-amber-50/60 relative overflow-hidden'>
-          <span className='absolute top-5 left-8 size-2 rotate-45 bg-rose-400 rounded-xs' />
-          <span className='absolute top-12 left-16 size-1.5 rounded-full bg-sky-400' />
-          <span className='absolute top-7 left-1/3 size-2 -rotate-12 bg-amber-400 rounded-xs' />
-          <span className='absolute top-16 right-20 size-2 rotate-45 bg-purple-400 rounded-xs' />
-          <span className='absolute top-6 right-28 size-1.5 rounded-full bg-emerald-400' />
-          <span className='absolute bottom-4 left-12 size-2 rotate-12 bg-orange-400 rounded-xs' />
+    <section className='relative bg-white dark:bg-[#0A0A0A] rounded-[32px] p-5 sm:p-6 border border-[#EFEFEF] dark:border-white/[0.04] overflow-hidden flex flex-col justify-between gap-6 h-full'>
+      {/* Top Ambient Confetti & Soft Tint Wash */}
+      <div
+        aria-hidden='true'
+        className='pointer-events-none absolute inset-x-0 top-0 h-64 overflow-hidden select-none'
+      >
+        {/* Light & Dark top glow */}
+        <div
+          className='absolute inset-0 dark:hidden'
+          style={{
+            background:
+              'radial-gradient(ellipse 85% 75% at 50% 0%, rgba(235, 250, 214, 0.55) 0%, rgba(255, 255, 255, 0) 78%)',
+          }}
+        />
+        <div
+          className='hidden dark:block absolute inset-0'
+          style={{
+            background:
+              'radial-gradient(ellipse 85% 75% at 50% 0%, rgba(36, 54, 20, 0.42) 0%, rgba(10, 10, 10, 0) 78%)',
+          }}
+        />
 
-          <Button
-            variant='outline'
-            size='icon-lg'
+        {/* Scattered Confetti Shapes */}
+        <svg
+          viewBox='0 0 120 92'
+          className='w-full h-full'
+          preserveAspectRatio='xMidYMin slice'
+        >
+          {CONFETTI_PIECES.map((piece, idx) => (
+            <rect
+              key={idx}
+              x={piece.x}
+              y={piece.y}
+              width={piece.w * 0.45}
+              height={piece.h * 0.45}
+              rx='0.7'
+              fill={piece.color}
+              opacity='0.92'
+              transform={`rotate(${piece.rot} ${piece.x + piece.w * 0.225} ${piece.y + piece.h * 0.225})`}
+            />
+          ))}
+        </svg>
+      </div>
+
+      {/* Top Row: Edit Button (hidden while editing) */}
+      <div className='relative z-10 flex items-center justify-end min-h-[44px]'>
+        {!isEditing ? (
+          <button
+            type='button'
             onClick={onEditClick}
-            className='absolute top-4 right-4 rounded-full bg-card/90'
+            aria-label='Edit profile'
+            className='size-11 rounded-full bg-white/90 dark:bg-[#111111]/90 border border-[#EAEAEA] dark:border-white/[0.08] hover:border-[#CCCCCC] dark:hover:border-white/20 flex items-center justify-center text-[#262626] dark:text-white/90 transition cursor-pointer'
           >
-            <SquarePen className='size-4' />
-          </Button>
-        </div>
+            <SquarePen className='size-4 stroke-[1.75]' />
+          </button>
+        ) : null}
+      </div>
 
-        {/* Avatar with open coral arc ring */}
-        <div className='-mt-16 flex justify-center relative z-10'>
-          <div className='relative size-34 flex items-center justify-center'>
-            <svg
-              viewBox='0 0 136 136'
-              className='absolute inset-0 size-full -rotate-35'
-            >
-              <circle
-                cx='68'
-                cy='68'
-                r='62'
-                fill='none'
-                stroke='#FF5A36'
-                strokeWidth='5'
-                strokeLinecap='round'
-                strokeDasharray='292 390'
-              />
-            </svg>
-            <div className='size-28 rounded-full bg-card p-1'>
-              <Avatar className='size-full'>
-                <AvatarImage src={user?.avatar || ''} alt={fullName} />
-                <AvatarFallback className='text-2xl font-semibold bg-orange-500 text-white'>
-                  {initials}
-                </AvatarFallback>
-              </Avatar>
-            </div>
+      {/* Center Avatar with Coral Progress Ring */}
+      <div className='relative z-10 flex flex-col items-center -mt-3'>
+        <div className='relative size-[158px] flex items-center justify-center'>
+          <svg
+            width={ringSize}
+            height={ringSize}
+            viewBox={`0 0 ${ringSize} ${ringSize}`}
+            className='absolute inset-0 -rotate-90 pointer-events-none'
+          >
+            {/* Subtle track */}
+            <circle
+              cx={ringSize / 2}
+              cy={ringSize / 2}
+              r={radius}
+              fill='none'
+              stroke='currentColor'
+              className='text-[#F0F0F0] dark:text-white/[0.06]'
+              strokeWidth={strokeWidth}
+            />
+            {/* Active coral arc */}
+            <circle
+              cx={ringSize / 2}
+              cy={ringSize / 2}
+              r={radius}
+              fill='none'
+              stroke='#FF4D5E'
+              strokeWidth={strokeWidth}
+              strokeLinecap='round'
+              strokeDasharray={`${dashLength} ${circumference}`}
+            />
+          </svg>
+
+          <div className='size-[132px] rounded-full overflow-hidden bg-[#1A1A1A] ring-2 ring-white dark:ring-[#0A0A0A]'>
+            <img
+              src={imgSrc}
+              alt={fullName}
+              onError={() => setImgSrc('/avatar.jpg')}
+              className='w-full h-full object-cover'
+            />
           </div>
         </div>
-      </div>
 
-      {/* Name & Bio */}
-      <div className='px-6 pt-4 pb-6 flex flex-col items-center text-center gap-2'>
-        <span className='text-xs text-muted-foreground'>Student</span>
-        <h2 className='text-2xl font-medium leading-tight max-w-[16rem]'>
-          {fullName}
-        </h2>
-        <p className='text-xs text-muted-foreground leading-relaxed mt-2 max-w-[17rem]'>
-          {bioText}
-        </p>
-      </div>
-
-      {/* Bottom 3 Stats */}
-      <div className='grid grid-cols-3 gap-2 px-6 pb-7 pt-2'>
-        {PROFILE_STATS.map((stat) => {
-          const Icon = stat.icon
-          return (
-            <div
-              key={stat.label}
-              className='flex flex-col items-center text-center gap-1.5'
-            >
-              <div
-                className={`size-9 rounded-full flex items-center justify-center ${stat.badgeBg}`}
+        {/* Role + Name + Bio */}
+        <div className='mt-4 flex flex-col items-center text-center max-w-xs sm:max-w-sm'>
+          <div className='inline-flex items-center gap-1.5'>
+            <span className='text-xs sm:text-sm font-normal text-[#7A7A7E] dark:text-[#8E8E93]'>
+              {roleLabel}
+            </span>
+            {!isEditing ? (
+              <button
+                type='button'
+                onClick={onEditRoleClick ?? onEditClick}
+                aria-label={`Edit ${roleLabel}`}
+                className='size-5 rounded-full inline-flex items-center justify-center text-[#8E8E93] dark:text-[#71717A] hover:text-[#111111] dark:hover:text-white hover:bg-[#F3F3F5] dark:hover:bg-white/[0.06] transition cursor-pointer'
               >
-                <Icon className='size-4' />
-              </div>
-              <span className='text-2xl font-semibold leading-none mt-1'>
-                {stat.value}
-              </span>
-              <span className='text-[11px] text-muted-foreground'>
-                {stat.label}
-              </span>
-            </div>
-          )
-        })}
+                <SquarePen className='size-3 stroke-[1.75]' />
+              </button>
+            ) : null}
+          </div>
+
+          <h1 className='mt-2 text-2xl sm:text-[32px] font-normal text-[#111111] dark:text-white leading-[1.18] tracking-[-0.02em]'>
+            {secondLineName ? (
+              <>
+                <span className='block'>{firstLineName}</span>
+                <span className='block'>{secondLineName}</span>
+              </>
+            ) : (
+              fullName
+            )}
+          </h1>
+
+          <p className='mt-4 text-xs sm:text-[13.5px] font-light text-[#6E6E73] dark:text-[#8E8E93] leading-[1.55]'>
+            {bio}
+          </p>
+        </div>
       </div>
-    </div>
+
+      {/* Bottom 3-Column Metrics */}
+      <div className='relative z-10 grid grid-cols-3 items-center pt-2 pb-1'>
+        {/* Enrolled */}
+        <div className='flex flex-col items-center justify-center gap-1.5 px-2'>
+          <div className='size-9 rounded-full bg-[#FFF6E5] dark:bg-[#241B0C] flex items-center justify-center'>
+            <Sparkles className='size-4 stroke-[1.75] text-[#FF9F0A]' />
+          </div>
+          <span className='font-numeric text-xl sm:text-2xl font-normal text-[#111111] dark:text-white leading-tight'>
+            {enrolledCount}
+          </span>
+          <span className='text-[11px] sm:text-xs font-light text-[#7A7A7E] dark:text-[#8E8E93]'>
+            Enrolled
+          </span>
+        </div>
+
+        {/* Completed */}
+        <div className='flex flex-col items-center justify-center gap-1.5 px-2 border-x border-[#EFEFEF] dark:border-white/[0.06]'>
+          <div className='size-9 rounded-full bg-[#E8FAEE] dark:bg-[#102917] flex items-center justify-center'>
+            <BadgeCheck className='size-4 stroke-[1.75] text-[#34C759] fill-[#34C759]/20' />
+          </div>
+          <span className='font-numeric text-xl sm:text-2xl font-normal text-[#111111] dark:text-white leading-tight'>
+            {completedCount}
+          </span>
+          <span className='text-[11px] sm:text-xs font-light text-[#7A7A7E] dark:text-[#8E8E93]'>
+            Completed
+          </span>
+        </div>
+
+        {/* Certificates */}
+        <div className='flex flex-col items-center justify-center gap-1.5 px-2'>
+          <div className='size-9 rounded-full bg-[#FFECEB] dark:bg-[#291313] flex items-center justify-center'>
+            <Medal className='size-4 stroke-[1.75] text-[#FF453A]' />
+          </div>
+          <span className='font-numeric text-xl sm:text-2xl font-normal text-[#111111] dark:text-white leading-tight'>
+            {certificatesCount}
+          </span>
+          <span className='text-[11px] sm:text-xs font-light text-[#7A7A7E] dark:text-[#8E8E93]'>
+            Certificates
+          </span>
+        </div>
+      </div>
+    </section>
   )
 }

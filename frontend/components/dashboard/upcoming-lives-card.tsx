@@ -2,130 +2,179 @@
 
 import { useState } from 'react'
 import { ArrowRight, GraduationCap } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarGroup,
-  AvatarImage,
-} from '@/components/ui/avatar'
 
-const UPCOMING_LIVES = [
+export interface LiveSessionItem {
+  id: string
+  statusBadge?: string
+  isLive?: boolean
+  title: string
+  courseName: string
+  dateText: string
+  timeText: string
+  watchingCount: number | string
+  bannerUrl?: string
+  avatars?: string[]
+}
+
+export interface UpcomingLivesCardProps {
+  title?: string
+  sessions?: LiveSessionItem[]
+  onJoinClick?: (session: LiveSessionItem) => void
+}
+
+const DEFAULT_SESSIONS: LiveSessionItem[] = [
   {
-    id: '1',
-    status: 'Live Now',
+    id: 'session-1',
+    statusBadge: 'Live Now',
+    isLive: true,
     title: 'How to communicate with the employer',
-    course: 'Design System Mastery',
-    schedule: 'Monday, May 11 • 15:30 Pm',
-    watchingCount: 98,
-    bannerGradient: 'from-indigo-950 via-purple-900 to-violet-800',
+    courseName: 'Design System Mastery',
+    dateText: 'Monday, May 11',
+    timeText: '15:30 Pm',
+    watchingCount: '+98',
+    bannerUrl: '/avatar.jpg',
+    avatars: ['/avatar.jpg', '/avatar.jpg', '/avatar.jpg'],
   },
   {
-    id: '2',
-    status: 'Starts Soon',
-    title: 'Component tokens & multi-brand Figma systems',
-    course: 'Design System Mastery',
-    schedule: 'Wednesday, May 13 • 18:00 Pm',
-    watchingCount: 64,
-    bannerGradient: 'from-slate-900 via-emerald-950 to-teal-900',
+    id: 'session-2',
+    statusBadge: 'Upcoming',
+    isLive: false,
+    title: 'Structuring design tokens for scale',
+    courseName: 'Design System Mastery',
+    dateText: 'Wednesday, May 13',
+    timeText: '17:00 Pm',
+    watchingCount: '+64',
+    bannerUrl: '/avatar.jpg',
+    avatars: ['/avatar.jpg', '/avatar.jpg', '/avatar.jpg'],
   },
   {
-    id: '3',
-    status: 'Upcoming',
-    title: 'Portfolio case study teardown live Q&A',
-    course: 'Product Design Career',
-    schedule: 'Friday, May 15 • 16:00 Pm',
-    watchingCount: 112,
-    bannerGradient: 'from-zinc-900 via-rose-950 to-orange-900',
+    id: 'session-3',
+    statusBadge: 'Upcoming',
+    isLive: false,
+    title: 'Handing off interactive states cleanly',
+    courseName: 'Design System Mastery',
+    dateText: 'Friday, May 15',
+    timeText: '16:00 Pm',
+    watchingCount: '+41',
+    bannerUrl: '/avatar.jpg',
+    avatars: ['/avatar.jpg', '/avatar.jpg', '/avatar.jpg'],
   },
 ]
 
-export default function UpcomingLivesCard() {
+export default function UpcomingLivesCard({
+  title = 'Upcoming Lives',
+  sessions = DEFAULT_SESSIONS,
+  onJoinClick,
+}: UpcomingLivesCardProps) {
   const [activeIndex, setActiveIndex] = useState(0)
-  const slide = UPCOMING_LIVES[activeIndex]
+  const safeSessions = sessions.length > 0 ? sessions : DEFAULT_SESSIONS
+  const current = safeSessions[activeIndex] ?? safeSessions[0]
 
   return (
-    <div className='bg-card rounded-3xl p-5 flex flex-col justify-between gap-4 border border-border/50'>
-      <h2 className='text-lg font-medium'>Upcoming Lives</h2>
+    <section className='bg-card dark:bg-[#0A0A0A] rounded-[28px] p-5 sm:p-6 border border-border/50 dark:border-white/[0.04] flex flex-col justify-between gap-4 h-full'>
+      {/* Header */}
+      <h2 className='text-lg sm:text-xl font-normal text-foreground tracking-[-0.01em]'>
+        {title}
+      </h2>
 
-      <div className='flex flex-col gap-3 flex-1'>
+      {/* Banner Preview */}
+      <div className='relative w-full h-36 sm:h-40 rounded-[20px] overflow-hidden border border-border/50 dark:border-white/[0.06] bg-muted/40 dark:bg-[#111111]'>
+        {current.bannerUrl ? (
+          <img
+            src={current.bannerUrl}
+            alt={current.title}
+            className='w-full h-full object-cover'
+          />
+        ) : null}
         <div
-          className={`relative h-32 w-full rounded-2xl overflow-hidden bg-gradient-to-r ${slide.bannerGradient} p-4 flex flex-col justify-between text-white`}
-        >
-          <span className='text-[10px] uppercase tracking-wider text-white/70'>
-            Live Session Preview
-          </span>
-          <div className='max-w-[13rem]'>
-            <p className='text-sm font-semibold leading-tight'>
-              {slide.course}
-            </p>
-            <p className='text-[11px] text-white/75 mt-0.5'>
-              Interactive workshop &amp; live feedback
-            </p>
-          </div>
-        </div>
+          aria-hidden='true'
+          className='absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent'
+        />
+      </div>
 
-        <div className='flex flex-col gap-1.5'>
-          <Badge
-            variant='outline'
-            className='border-emerald-300 bg-emerald-50/70 text-emerald-600 text-[11px] px-2.5 py-0.5'
+      {/* Session Details */}
+      <div className='flex flex-col gap-2.5'>
+        <div>
+          <span
+            className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-normal border ${
+              current.isLive
+                ? 'bg-[#34C759]/10 text-[#34C759] border-[#34C759]/30'
+                : 'bg-muted/70 dark:bg-white/[0.05] text-muted-foreground border-border/70 dark:border-white/10'
+            }`}
           >
-            {slide.status}
-          </Badge>
-
-          <h3 className='text-sm font-semibold leading-snug'>{slide.title}</h3>
-
-          <div className='flex items-center gap-1.5 text-xs text-muted-foreground'>
-            <GraduationCap className='size-3.5' />
-            <span>{slide.course}</span>
-          </div>
-
-          <p className='text-xs text-foreground/80 mt-0.5'>{slide.schedule}</p>
+            {current.statusBadge ?? (current.isLive ? 'Live Now' : 'Upcoming')}
+          </span>
         </div>
 
-        <div className='flex items-center justify-between pt-1 mt-auto'>
-          <div className='flex items-center gap-2'>
-            <AvatarGroup>
-              <Avatar size='sm'>
-                <AvatarImage src='' alt='Viewer 1' />
-                <AvatarFallback>AL</AvatarFallback>
-              </Avatar>
-              <Avatar size='sm'>
-                <AvatarImage src='' alt='Viewer 2' />
-                <AvatarFallback>MK</AvatarFallback>
-              </Avatar>
-              <Avatar size='sm'>
-                <AvatarImage src='' alt='Viewer 3' />
-                <AvatarFallback>SR</AvatarFallback>
-              </Avatar>
-            </AvatarGroup>
-            <span className='text-xs text-muted-foreground'>
-              +{slide.watchingCount}{' '}
-              <strong className='text-foreground font-medium'>Watching</strong>
+        <h3 className='text-base sm:text-lg font-normal text-foreground leading-snug line-clamp-1'>
+          {current.title}
+        </h3>
+
+        <div className='flex items-center gap-2 text-xs sm:text-sm font-light text-muted-foreground'>
+          <GraduationCap className='size-4 stroke-[1.75] shrink-0' />
+          <span className='truncate'>{current.courseName}</span>
+        </div>
+
+        <div className='flex items-center gap-2 text-xs sm:text-sm text-foreground/80 flex-wrap'>
+          <span className='font-numeric'>{current.dateText}</span>
+          <span className='text-muted-foreground'>·</span>
+          <span className='font-numeric'>{current.timeText}</span>
+        </div>
+      </div>
+
+      {/* Footer: Avatars + Watching + Join Now */}
+      <div className='flex items-center justify-between gap-3 pt-1'>
+        <div className='flex items-center gap-2 min-w-0'>
+          <div className='flex -space-x-2 shrink-0'>
+            {(current.avatars ?? ['/avatar.jpg', '/avatar.jpg', '/avatar.jpg'])
+              .slice(0, 3)
+              .map((src, idx) => (
+                <img
+                  key={idx}
+                  src={src}
+                  alt=''
+                  className='size-7 rounded-full object-cover ring-2 ring-card dark:ring-[#0A0A0A]'
+                />
+              ))}
+            <span className='font-numeric size-7 rounded-full bg-muted dark:bg-[#1E1E1E] ring-2 ring-card dark:ring-[#0A0A0A] text-[11px] font-normal text-foreground flex items-center justify-center'>
+              {current.watchingCount}
             </span>
           </div>
 
-          <Button className='rounded-full bg-[#9EF01A] hover:bg-[#8CE00A] text-black font-medium px-3.5 h-8 text-xs gap-1.5'>
-            Join Now
-            <ArrowRight className='size-3.5' />
-          </Button>
+          <span className='text-xs sm:text-sm font-light text-muted-foreground truncate'>
+            Watching
+          </span>
         </div>
+
+        <button
+          type='button'
+          onClick={() => onJoinClick?.(current)}
+          className='h-10 px-4 sm:px-5 rounded-full bg-[#95FF00] hover:bg-[#88EB00] active:scale-[0.99] text-[#0F1A00] text-xs sm:text-sm font-normal inline-flex items-center gap-1.5 transition shrink-0'
+        >
+          <span>Join Now</span>
+          <ArrowRight className='size-4 stroke-[2]' />
+        </button>
       </div>
 
-      <div className='flex items-center justify-center gap-1.5 pt-1'>
-        {UPCOMING_LIVES.map((item, idx) => (
-          <button
-            key={item.id}
-            type='button'
-            aria-label={`Slide ${idx + 1}`}
-            onClick={() => setActiveIndex(idx)}
-            className={`size-1.5 rounded-full transition-colors ${
-              idx === activeIndex ? 'bg-foreground' : 'bg-muted-foreground/30'
-            }`}
-          />
-        ))}
+      {/* Pagination Dots */}
+      <div className='flex items-center justify-center gap-2 pt-0.5'>
+        {safeSessions.map((session, idx) => {
+          const isActive = idx === activeIndex
+          return (
+            <button
+              key={session.id}
+              type='button'
+              onClick={() => setActiveIndex(idx)}
+              aria-label={`View session ${idx + 1}: ${session.title}`}
+              className={`rounded-full transition-all ${
+                isActive
+                  ? 'size-2 bg-foreground'
+                  : 'size-1.5 bg-muted-foreground/40 hover:bg-muted-foreground/70'
+              }`}
+            />
+          )
+        })}
       </div>
-    </div>
+    </section>
   )
 }

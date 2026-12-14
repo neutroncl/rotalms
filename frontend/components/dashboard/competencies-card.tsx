@@ -1,203 +1,406 @@
 'use client'
 
-import { useState } from 'react'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
+import { useId, useMemo, useState } from 'react'
+import { ChevronDown } from 'lucide-react'
 
-export default function CompetenciesCard() {
-  const [range, setRange] = useState('all')
+export interface CompetencyItem {
+  id: string
+  label: string
+  percentage: number
+  color: string
+  anchor: 'top-left' | 'top-right' | 'bottom-right' | 'bottom-left'
+}
+
+export interface CompetenciesCardProps {
+  title?: string
+  totalLabel?: string
+  totalValue?: string | number
+  items?: CompetencyItem[]
+  periods?: string[]
+  defaultPeriod?: string
+  onPeriodChange?: (period: string) => void
+}
+
+const DEFAULT_COMPETENCIES: CompetencyItem[] = [
+  {
+    id: 'ui-design',
+    label: 'UI Design',
+    percentage: 33,
+    color: '#FF9366',
+    anchor: 'top-left',
+  },
+  {
+    id: 'prototyping-top',
+    label: 'Prototyping',
+    percentage: 32,
+    color: '#B96441',
+    anchor: 'top-right',
+  },
+  {
+    id: 'product-strategy',
+    label: 'Product Strategy',
+    percentage: 32,
+    color: '#3B2318',
+    anchor: 'bottom-right',
+  },
+  {
+    id: 'prototyping-bottom',
+    label: 'Prototyping',
+    percentage: 33,
+    color: '#7A3E24',
+    anchor: 'bottom-left',
+  },
+]
+
+function polarToCartesian(cx: number, cy: number, r: number, angleDeg: number) {
+  const rad = ((angleDeg - 90) * Math.PI) / 180
+  return {
+    x: cx + r * Math.cos(rad),
+    y: cy + r * Math.sin(rad),
+  }
+}
+
+function buildRoundedArcSegment(
+  cx: number,
+  cy: number,
+  innerR: number,
+  outerR: number,
+  startAngle: number,
+  endAngle: number,
+  cornerRadius = 9
+): string {
+  const sweep = endAngle - startAngle
+  if (sweep <= 0.5) return ''
+
+  const midR = (innerR + outerR) / 2
+  const halfThick = (outerR - innerR) / 2
+  const r = Math.min(cornerRadius, halfThick * 0.85, (sweep * Math.PI * midR) / 360 * 0.45)
+
+  const angularOffset = (r / (Math.PI * midR)) * 180
+  const a0 = startAngle + Math.min(angularOffset, sweep * 0.25)
+  const a1 = endAngle - Math.min(angularOffset, sweep * 0.25)
+
+  const pOuterStart = polarToCartesian(cx, cy, outerR, a0)
+  const pOuterEnd = polarToCartesian(cx, cy, outerR, a1)
+  const pInnerEnd = polarToCartesian(cx, cy, innerR, a1)
+  const pInnerStart = polarToCartesian(cx, cy, innerR, a0)
+
+  const pCornerStartMid = polarToCartesian(cx, cy, midR, startAngle)
+  const pCornerEndMid = polarToCartesian(cx, cy, midR, endAngle)
+
+  const largeArcOuter = a1 - a0 > 180 ? 1 : 0
+  const largeArcInner = a1 - a0 > 180 ? 1 : 0
+
+  return [
+    `M ${pCornerStartMid.x.toFixed(2)} ${pCornerStartMid.y.toFixed(2)}`,
+    `Q ${polarToCartesian(cx, cy, outerR, startAngle).x.toFixed(2)} ${polarToCartesian(cx, cy, outerR, startAngle).y.toFixed(2)} ${pOuterStart.x.toFixed(2)} ${pOuterStart.y.toFixed(2)}`,
+    `A ${outerR} ${outerR} 0 ${largeArcOuter} 1 ${pOuterEnd.x.toFixed(2)} ${pOuterEnd.y.toFixed(2)}`,
+    `Q ${polarToCartesian(cx, cy, outerR, endAngle).x.toFixed(2)} ${polarToCartesian(cx, cy, outerR, endAngle).y.toFixed(2)} ${pCornerEndMid.x.toFixed(2)} ${pCornerEndMid.y.toFixed(2)}`,
+    `Q ${polarToCartesian(cx, cy, innerR, endAngle).x.toFixed(2)} ${polarToCartesian(cx, cy, innerR, endAngle).y.toFixed(2)} ${pInnerEnd.x.toFixed(2)} ${pInnerEnd.y.toFixed(2)}`,
+    `A ${innerR} ${innerR} 0 ${largeArcInner} 0 ${pInnerStart.x.toFixed(2)} ${pInnerStart.y.toFixed(2)}`,
+    `Q ${polarToCartesian(cx, cy, innerR, startAngle).x.toFixed(2)} ${polarToCartesian(cx, cy, innerR, startAngle).y.toFixed(2)} ${pCornerStartMid.x.toFixed(2)} ${pCornerStartMid.y.toFixed(2)}`,
+    'Z',
+  ].join(' ')
+}
+
+function getLeaderConfig(
+  anchor: CompetencyItem['anchor'],
+  cx: number,
+  cy: number,
+  midR: number,
+  segmentMidAngle: number
+) {
+  const dot = polarToCartesian(cx, cy, midR, segmentMidAngle)
+
+  switch (anchor) {
+    case 'top-left': {
+      const elbowX = dot.x - 18
+      const elbowY = 66
+      const endX = 112
+      const endY = 66
+      return {
+        dot,
+        elbowX,
+        elbowY,
+        endX,
+        endY,
+        arrowDir: 'left' as const,
+        labelX: 16,
+        labelY: 63,
+        align: 'left' as const,
+      }
+    }
+    case 'top-right': {
+      const elbowX = dot.x + 18
+      const elbowY = 66
+      const endX = 348
+      const endY = 66
+      return {
+        dot,
+        elbowX,
+        elbowY,
+        endX,
+        endY,
+        arrowDir: 'right' as const,
+        labelX: 358,
+        labelY: 63,
+        align: 'left' as const,
+      }
+    }
+    case 'bottom-right': {
+      const elbowX = dot.x + 18
+      const elbowY = 346
+      const endX = 348
+      const endY = 346
+      return {
+        dot,
+        elbowX,
+        elbowY,
+        endX,
+        endY,
+        arrowDir: 'right' as const,
+        labelX: 358,
+        labelY: 343,
+        align: 'left' as const,
+      }
+    }
+    case 'bottom-left': {
+      const elbowX = dot.x - 18
+      const elbowY = 346
+      const endX = 112
+      const endY = 346
+      return {
+        dot,
+        elbowX,
+        elbowY,
+        endX,
+        endY,
+        arrowDir: 'left' as const,
+        labelX: 16,
+        labelY: 343,
+        align: 'left' as const,
+      }
+    }
+  }
+}
+
+export default function CompetenciesCard({
+  title = 'Core Competencies',
+  totalLabel = 'Total',
+  totalValue = '100%',
+  items = DEFAULT_COMPETENCIES,
+  periods = ['All time', 'Last 30 days', 'This quarter'],
+  defaultPeriod = 'All time',
+  onPeriodChange,
+}: CompetenciesCardProps) {
+  const uid = useId().replace(/:/g, '')
+  const grainFilterId = `competencies-grain-${uid}`
+  const [selectedPeriod, setSelectedPeriod] = useState(defaultPeriod)
+
+  const handleSelectPeriod = (next: string) => {
+    setSelectedPeriod(next)
+    onPeriodChange?.(next)
+  }
+
+  const svgW = 460
+  const svgH = 400
+  const cx = 230
+  const cy = 204
+  const outerR = 136
+  const innerR = 96
+  const midR = (outerR + innerR) / 2
+  const gapDeg = 7.5
+
+  const segments = useMemo(() => {
+    const safeItems = items.length > 0 ? items : DEFAULT_COMPETENCIES
+    const sum = safeItems.reduce((acc, item) => acc + Math.max(0, item.percentage), 0) || 1
+    const totalGap = gapDeg * safeItems.length
+    const availableDeg = Math.max(0, 360 - totalGap)
+
+    // Start just left of top-center so the bright coral segment sweeps across upper-left
+    let cursor = -38
+
+    return safeItems.map((item) => {
+      const weight = Math.max(0, item.percentage) / sum
+      const span = weight * availableDeg
+      const startAngle = cursor
+      const endAngle = cursor + span
+      const midAngle = startAngle + span / 2
+      cursor = endAngle + gapDeg
+
+      return {
+        item,
+        path: buildRoundedArcSegment(cx, cy, innerR, outerR, startAngle, endAngle, 9),
+        leader: getLeaderConfig(item.anchor, cx, cy, midR, midAngle),
+      }
+    })
+  }, [items])
 
   return (
-    <div className='bg-card rounded-3xl p-6 flex flex-col justify-between gap-4 border border-border/50 h-full'>
-      <div className='flex items-center justify-between'>
-        <h2 className='text-xl font-medium'>Core Competencies</h2>
+    <section className='bg-card dark:bg-[#0A0A0A] rounded-[28px] p-5 sm:p-6 border border-border/50 dark:border-white/[0.04] flex flex-col justify-between gap-3 h-full'>
+      {/* Header */}
+      <div className='flex items-center justify-between gap-3'>
+        <h2 className='text-lg sm:text-xl font-normal text-foreground tracking-[-0.01em]'>
+          {title}
+        </h2>
 
-        <Select value={range} onValueChange={(val) => val && setRange(val)}>
-          <SelectTrigger
-            size='sm'
-            className='rounded-full px-3 text-xs text-muted-foreground bg-background'
+        <div className='relative shrink-0'>
+          <select
+            aria-label='Filter competencies timeframe'
+            value={selectedPeriod}
+            onChange={(e) => handleSelectPeriod(e.target.value)}
+            className='appearance-none h-9 pl-3.5 pr-8 rounded-full bg-muted/60 dark:bg-white/[0.03] border border-border/70 dark:border-white/[0.08] text-xs font-light text-muted-foreground hover:text-foreground focus:outline-none focus:ring-2 focus:ring-ring/40 transition cursor-pointer'
           >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value='all'>All time</SelectItem>
-            <SelectItem value='month'>This month</SelectItem>
-            <SelectItem value='week'>This week</SelectItem>
-          </SelectContent>
-        </Select>
+            {periods.map((period) => (
+              <option
+                key={period}
+                value={period}
+                className='bg-card dark:bg-[#141414] text-foreground'
+              >
+                {period}
+              </option>
+            ))}
+          </select>
+          <ChevronDown className='size-3.5 text-muted-foreground pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2' />
+        </div>
       </div>
 
-      <div className='relative flex items-center justify-center my-auto py-2'>
-        <svg viewBox='0 0 360 250' className='w-full max-w-[24rem] h-auto'>
-          {/* Outer faint ring */}
+      {/* Donut Chart + Callout Annotations */}
+      <div className='w-full flex-1 flex items-center justify-center'>
+        <svg
+          viewBox={`0 0 ${svgW} ${svgH}`}
+          className='w-full max-w-[460px] h-auto overflow-visible select-none'
+          role='img'
+          aria-label={`${title}: ${totalValue} ${totalLabel}`}
+        >
+          <defs>
+            <filter id={grainFilterId} x='-10%' y='-10%' width='120%' height='120%'>
+              <feTurbulence
+                type='fractalNoise'
+                baseFrequency='0.85'
+                numOctaves='2'
+                stitchTiles='stitch'
+                result='noise'
+              />
+              <feColorMatrix
+                type='matrix'
+                values='0 0 0 0 0.85
+                        0 0 0 0 0.85
+                        0 0 0 0 0.85
+                        0 0 0 0.14 0'
+                in='noise'
+                result='tintedNoise'
+              />
+              <feComposite in='tintedNoise' in2='SourceGraphic' operator='in' />
+            </filter>
+          </defs>
+
+          {/* Subtle Outer Track Ring */}
           <circle
-            cx='180'
-            cy='130'
-            r='98'
+            cx={cx}
+            cy={cy}
+            r={outerR + 8}
             fill='none'
             stroke='currentColor'
-            className='text-border/60'
-            strokeWidth='1'
+            className='text-border/60 dark:text-white/[0.05]'
+            strokeWidth='1.25'
           />
 
-          {/* Donut Arcs (circumference = 2 * pi * 78 ≈ 490) */}
-          {/* Top-left: UI Design 33% */}
+          {/* Subtle Inner Grain Ring */}
           <circle
-            cx='180'
-            cy='130'
-            r='78'
+            cx={cx}
+            cy={cy}
+            r={innerR - 9}
             fill='none'
-            stroke='#FF7A3D'
-            strokeWidth='24'
-            strokeLinecap='round'
-            strokeDasharray='142 490'
-            transform='rotate(-165 180 130)'
+            stroke='currentColor'
+            className='text-foreground/25 dark:text-white/25'
+            strokeWidth='10'
+            filter={`url(#${grainFilterId})`}
           />
 
-          {/* Top-right: Prototyping 32% */}
-          <circle
-            cx='180'
-            cy='130'
-            r='78'
-            fill='none'
-            stroke='#FF9666'
-            strokeWidth='24'
-            strokeLinecap='round'
-            strokeDasharray='136 490'
-            transform='rotate(-52 180 130)'
-          />
+          {/* Donut Arc Segments */}
+          {segments.map(({ item, path }) => (
+            <path
+              key={item.id}
+              d={path}
+              fill={item.color}
+              className='transition-opacity duration-200 hover:opacity-90'
+            />
+          ))}
 
-          {/* Bottom-right: Product Strategy 32% */}
-          <circle
-            cx='180'
-            cy='130'
-            r='78'
-            fill='none'
-            stroke='#FDE2D4'
-            strokeWidth='24'
-            strokeLinecap='round'
-            strokeDasharray='110 490'
-            transform='rotate(56 180 130)'
-          />
-
-          {/* Bottom-left: Research & Testing 33% */}
-          <circle
-            cx='180'
-            cy='130'
-            r='78'
-            fill='none'
-            stroke='#F7B294'
-            strokeWidth='24'
-            strokeLinecap='round'
-            strokeDasharray='115 490'
-            transform='rotate(146 180 130)'
-          />
-
-          {/* Center label */}
+          {/* Center Total Readout */}
           <text
-            x='180'
-            y='132'
+            x={cx}
+            y={cy - 4}
             textAnchor='middle'
-            className='fill-foreground text-2xl font-semibold'
+            dominantBaseline='central'
+            className='font-numeric fill-foreground text-[32px] font-normal tracking-[-0.02em]'
           >
-            100%
+            {totalValue}
           </text>
           <text
-            x='180'
-            y='148'
+            x={cx}
+            y={cy + 24}
             textAnchor='middle'
-            className='fill-muted-foreground text-[11px]'
+            dominantBaseline='central'
+            className='fill-muted-foreground text-[13px] font-light'
           >
-            Total
+            {totalLabel}
           </text>
 
-          {/* Leader lines & labels */}
-          {/* Top-left */}
-          <polyline
-            points='125,74 102,42 74,42'
-            fill='none'
-            stroke='currentColor'
-            className='text-foreground/70'
-            strokeWidth='1'
-          />
-          <circle cx='125' cy='74' r='2.5' className='fill-foreground' />
-          <text
-            x='10'
-            y='44'
-            className='fill-foreground text-[11px] font-medium'
-          >
-            UI Design
-          </text>
-          <text x='10' y='58' className='fill-muted-foreground text-[10px]'>
-            33%
-          </text>
+          {/* Leader Lines + Labels */}
+          {segments.map(({ item, leader }) => {
+            const arrowTip =
+              leader.arrowDir === 'left'
+                ? `${leader.endX - 4},${leader.endY - 3.5} ${leader.endX - 8},${leader.endY} ${leader.endX - 4},${leader.endY + 3.5}`
+                : `${leader.endX + 4},${leader.endY - 3.5} ${leader.endX + 8},${leader.endY} ${leader.endX + 4},${leader.endY + 3.5}`
 
-          {/* Top-right */}
-          <polyline
-            points='236,74 260,42 284,42'
-            fill='none'
-            stroke='currentColor'
-            className='text-foreground/70'
-            strokeWidth='1'
-          />
-          <circle cx='236' cy='74' r='2.5' className='fill-foreground' />
-          <text
-            x='290'
-            y='44'
-            className='fill-foreground text-[11px] font-medium'
-          >
-            Prototyping
-          </text>
-          <text x='290' y='58' className='fill-muted-foreground text-[10px]'>
-            32%
-          </text>
+            return (
+              <g key={`leader-${item.id}`}>
+                <polyline
+                  fill='none'
+                  stroke='currentColor'
+                  className='text-foreground/75 dark:text-white/75'
+                  strokeWidth='1.25'
+                  strokeLinejoin='round'
+                  points={`${leader.dot.x.toFixed(1)},${leader.dot.y.toFixed(1)} ${leader.elbowX.toFixed(1)},${leader.elbowY.toFixed(1)} ${leader.endX.toFixed(1)},${leader.endY.toFixed(1)}`}
+                />
 
-          {/* Bottom-left */}
-          <polyline
-            points='128,186 105,222 76,222'
-            fill='none'
-            stroke='currentColor'
-            className='text-foreground/70'
-            strokeWidth='1'
-          />
-          <circle cx='128' cy='186' r='2.5' className='fill-foreground' />
-          <text
-            x='10'
-            y='224'
-            className='fill-foreground text-[11px] font-medium'
-          >
-            Prototyping
-          </text>
-          <text x='10' y='238' className='fill-muted-foreground text-[10px]'>
-            33%
-          </text>
+                <polygon
+                  points={arrowTip}
+                  fill='currentColor'
+                  className='text-foreground/75 dark:text-white/75'
+                />
 
-          {/* Bottom-right */}
-          <polyline
-            points='230,186 248,222 272,222'
-            fill='none'
-            stroke='currentColor'
-            className='text-foreground/70'
-            strokeWidth='1'
-          />
-          <circle cx='230' cy='186' r='2.5' className='fill-foreground' />
-          <text
-            x='276'
-            y='224'
-            className='fill-foreground text-[11px] font-medium'
-          >
-            Product Strategy
-          </text>
-          <text x='276' y='238' className='fill-muted-foreground text-[10px]'>
-            32%
-          </text>
+                <circle
+                  cx={leader.dot.x}
+                  cy={leader.dot.y}
+                  r='3.5'
+                  className='fill-foreground dark:fill-white'
+                />
+
+                <text
+                  x={leader.labelX}
+                  y={leader.labelY}
+                  textAnchor={leader.align}
+                  className='fill-foreground text-[14px] font-normal'
+                >
+                  {item.label}
+                </text>
+
+                <text
+                  x={leader.labelX}
+                  y={leader.labelY + 20}
+                  textAnchor={leader.align}
+                  className='font-numeric fill-muted-foreground text-[13px] font-light'
+                >
+                  {item.percentage}%
+                </text>
+              </g>
+            )
+          })}
         </svg>
       </div>
-    </div>
+    </section>
   )
 }

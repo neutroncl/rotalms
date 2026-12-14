@@ -6,6 +6,18 @@ import { ThemeProvider } from "@/components/theme-provider"
 import { cn } from "@/lib/utils"
 import { TooltipProvider } from "@/components/ui/tooltip"
 
+const lato = localFont({
+  src: [
+    {
+      path: "../public/fonts/Lato-Regular.ttf",
+      weight: "400",
+      style: "normal",
+    },
+  ],
+  variable: "--font-lato",
+  display: "swap",
+})
+
 const neueMachina = localFont({
   src: [
     {
@@ -26,16 +38,6 @@ const neueMachina = localFont({
     {
       path: "../public/fonts/PPNeueMachina-PlainRegularItalic.otf",
       weight: "400",
-      style: "italic",
-    },
-    {
-      path: "../public/fonts/PPNeueMachina-PlainUltrabold.otf",
-      weight: "800",
-      style: "normal",
-    },
-    {
-      path: "../public/fonts/PPNeueMachina-PlainUltraboldItalic.otf",
-      weight: "800",
       style: "italic",
     },
   ],
@@ -59,15 +61,14 @@ export default function RootLayout({
       suppressHydrationWarning
       className={cn(
         "antialiased font-sans",
+        lato.variable,
         neueMachina.variable,
         fontMono.variable
       )}
     >
       <body>
         <ThemeProvider>
-          <TooltipProvider>
-            {children}
-          </TooltipProvider>
+          <TooltipProvider>{children}</TooltipProvider>
         </ThemeProvider>
       </body>
     </html>

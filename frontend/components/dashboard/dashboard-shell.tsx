@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import TopBar from '@/components/shared/top-bar'
+import WorkspaceSidebar from '@/components/dashboard/workspace-sidebar'
 import StatsRow from '@/components/dashboard/stats-row'
 import ContinueLearningCard from '@/components/dashboard/continue-learning-card'
 import UpcomingLivesCard from '@/components/dashboard/upcoming-lives-card'
@@ -12,6 +13,7 @@ import CompetenciesCard from '@/components/dashboard/competencies-card'
 import LearningHourCard from '@/components/dashboard/learning-hour-card'
 import MyCoursesCard from '@/components/dashboard/my-courses-card'
 import CompletedCoursesCard from '@/components/dashboard/completed-courses-card'
+import EditProfileModal from '@/components/dashboard/edit-profile-modal'
 
 export interface CurrentUser {
   first_name?: string
@@ -22,6 +24,7 @@ export interface CurrentUser {
 }
 
 const AUTH_STORAGE_EVENT = 'rota-auth-storage'
+const DEFAULT_AVATAR_SRC = '/avatar.jpg'
 
 function getAccessToken(): string | null {
   if (typeof window === 'undefined') return null
@@ -107,16 +110,21 @@ function extractUser(raw: unknown): CurrentUser | null {
 
 export default function DashboardShell() {
   const [user, setUser] = useState<CurrentUser | null>(null)
+  const [isLoadingUser, setIsLoadingUser] = useState<boolean>(true)
   const [searchQuery, setSearchQuery] = useState('')
+  const [isEditOpen, setIsEditOpen] = useState<boolean>(false)
+  const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false)
+
+  const baseUrl = getApiBaseUrl()
 
   useEffect(() => {
     const token = getAccessToken()
     if (!token) {
       clearAuthAndNotify()
+      setIsLoadingUser(false)
       return
     }
 
-    const baseUrl = getApiBaseUrl()
     let cancelled = false
 
     fetch(`${baseUrl}/api/v1/auth/me/`, {
@@ -143,21 +151,31 @@ export default function DashboardShell() {
       .catch(() => {
         // Keep fallback UI on transient network errors
       })
+      .finally(() => {
+        if (!cancelled) {
+          setIsLoadingUser(false)
+        }
+      })
 
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [baseUrl])
 
   const displayFirstName = user?.first_name?.trim() || 'Student'
+  const fullDisplayName = [user?.first_name?.trim(), user?.last_name?.trim()]
+    .filter(Boolean)
+    .join(' ')
 
   return (
-    <main className='min-h-screen w-full bg-muted/40 p-4 sm:p-6 lg:p-8'>
+    <main className='min-h-screen w-full bg-[#F5F5F5] dark:bg-[#141414] p-4 sm:p-6 lg:p-8'>
       <div className='max-w-[90rem] mx-auto flex flex-col gap-5'>
         <TopBar
           firstName={displayFirstName}
+          isLoading={isLoadingUser}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
+          onMenuClick={() => setIsSidebarOpen(true)}
         />
 
         {/* Row 1: KPI Strip + Continue Learning + Upcoming Lives | Student Profile */}
@@ -171,7 +189,12 @@ export default function DashboardShell() {
           </div>
 
           <div className='xl:col-span-4'>
-            <StudentProfileCard user={user} />
+            <StudentProfileCard
+              name={fullDisplayName || undefined}
+              bio={user?.bio}
+              avatarUrl={user?.avatar || DEFAULT_AVATAR_SRC}
+              onEditClick={() => setIsEditOpen(true)}
+            />
           </div>
         </div>
 
@@ -201,6 +224,32 @@ export default function DashboardShell() {
           </div>
         </div>
       </div>
+
+      <WorkspaceSidebar
+        open={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
+        userName={fullDisplayName || displayFirstName}
+        userEmail={user?.email}
+        avatarUrl={user?.avatar || DEFAULT_AVATAR_SRC}
+        onLogoutClick={clearAuthAndNotify}
+      />
+
+      <EditProfileModal
+        open={isEditOpen}
+        profile={user}
+        apiBaseUrl={baseUrl}
+        onClose={() => setIsEditOpen(false)}
+        onSaved={(updated) =>
+          setUser((prev) => ({
+            ...prev,
+            first_name: updated.first_name ?? prev?.first_name,
+            last_name: updated.last_name ?? prev?.last_name,
+            email: updated.email ?? prev?.email,
+            bio: updated.bio ?? prev?.bio,
+            avatar: updated.avatar ?? prev?.avatar,
+          }))
+        }
+      />
     </main>
   )
 }

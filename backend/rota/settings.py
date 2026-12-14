@@ -140,7 +140,7 @@ TEMPLATES = [
 WSGI_APPLICATION = 'rota.wsgi.application'
 
 # Allow-all by default only in dev; production should rely on CORS_ALLOWED_ORIGINS.
-ALLOWED_HOSTS = ["localhost", "127.0.0.1", "192.168.70.107"]
+ALLOWED_HOSTS = ["localhost", "127.0.0.1", "192.168.70.24"]
 
 CORS_ALLOW_ALL_ORIGINS = (
     os.getenv("CORS_ALLOW_ALL_ORIGINS", str(DEBUG)).lower() == "true"
@@ -148,12 +148,14 @@ CORS_ALLOW_ALL_ORIGINS = (
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",
     "http://192.168.70.24:3000",
+    "http://192.168.70.107:3000",
     "https://backend.website.com",
 ]
 
 CSRF_TRUSTED_ORIGINS = [
     "http://localhost:3000",
     "http://192.168.70.24:3000",
+    "http://192.168.70.107:3000",
     "https://api.website.com",
 ]
 # Database
