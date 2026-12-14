@@ -192,7 +192,7 @@ export default function DashboardShell() {
 
           <div className='xl:col-span-4'>
             <StudentProfileCard
-              name={fullDisplayName || undefined}
+              fullName={fullDisplayName || undefined}
               bio={user?.bio}
               avatarUrl={user?.avatar || DEFAULT_AVATAR_SRC}
               onEditClick={() => setIsEditOpen(true)}
