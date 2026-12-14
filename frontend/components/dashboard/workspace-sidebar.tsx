@@ -123,9 +123,7 @@ export default function WorkspaceSidebar({
 
   const isDark = typeof darkMode === 'boolean' ? darkMode : internalDark
 
-  // Light mode uses #30401b (masked over logo shape so any SVG fill works cleanly);
-  // Dark mode shifts the logo to #E0E0E0.
-  const logoMaskStyle: CSSProperties = {
+  const lightLogoMaskStyle: CSSProperties = {
     backgroundColor: '#30401b',
     WebkitMaskImage: `url("${logoSrc}")`,
     maskImage: `url("${logoSrc}")`,
@@ -154,11 +152,11 @@ export default function WorkspaceSidebar({
       aria-modal='true'
       aria-label={subtitle}
       onClick={onClose}
-      className='fixed inset-0 z-50 flex justify-start bg-black/45 dark:bg-black/75 backdrop-blur-[2px]'
+      className='fixed inset-0 z-50 flex justify-start bg-black/45 dark:bg-black/75 backdrop-blur-[2px] font-[family-name:var(--font-neue-machina)]'
     >
       <aside
         onClick={(e) => e.stopPropagation()}
-        className='relative w-full max-w-[430px] h-full bg-white dark:bg-[#0A0A0A] border-r border-[#EFEFEF] dark:border-white/[0.05] overflow-y-auto flex flex-col justify-between p-6 sm:p-7 shadow-2xl'
+        className='relative w-full max-w-[430px] h-full bg-white dark:bg-[#0A0A0A] text-[#1e1e1e] dark:text-[#E0E0E0] border-r border-[#EFEFEF] dark:border-white/[0.05] overflow-y-auto flex flex-col justify-between p-6 sm:p-7 shadow-2xl'
       >
         {/* Top-Left Ambient Lime/Olive Glow */}
         <div
@@ -184,8 +182,7 @@ export default function WorkspaceSidebar({
         {/* Top Section: Brand Logo + Workspace Header + 2-Col Grid */}
         <div className='relative z-10 flex flex-col gap-6'>
           {/* Brand Logo: #30401b in Light Mode, #E0E0E0 in Dark Mode */}
-          <div className='flex items-center'>
-            {/* Hidden img keeps fallback & aspect measurement intact */}
+          <div className='relative inline-flex items-center h-7 sm:h-8 w-fit'>
             <img
               src={logoSrc}
               alt={`${brandName} logo`}
@@ -194,19 +191,19 @@ export default function WorkspaceSidebar({
                   setLogoSrc(FALLBACK_LOGO_SRC)
                 }
               }}
-              className='h-7 sm:h-8 w-auto object-contain select-none dark:grayscale dark:brightness-[0.88] dark:contrast-125 dark:opacity-100 opacity-0 pointer-events-none'
+              className='h-full w-auto object-contain select-none transition duration-200 dark:grayscale dark:brightness-[0.88] dark:contrast-125 dark:opacity-100 opacity-0'
             />
             <span
               role='img'
               aria-label={`${brandName} logo`}
-              style={logoMaskStyle}
-              className='h-7 sm:h-8 w-36 -ml-28 sm:-ml-32 select-none transition duration-200 dark:hidden shrink-0'
+              style={lightLogoMaskStyle}
+              className='absolute inset-0 w-full h-full select-none transition duration-200 dark:hidden pointer-events-none'
             />
           </div>
 
           {/* Subheader + Close Button */}
           <div className='flex items-center justify-between gap-3 pt-1'>
-            <h2 className='text-lg sm:text-xl font-normal text-[#1A1A1A] dark:text-[#E0E0E0] tracking-[-0.01em]'>
+            <h2 className='text-lg sm:text-xl font-normal text-[#1e1e1e] dark:text-[#E0E0E0] tracking-[-0.01em]'>
               {subtitle}
             </h2>
 
@@ -214,7 +211,7 @@ export default function WorkspaceSidebar({
               type='button'
               onClick={onClose}
               aria-label='Close workspace sidebar'
-              className='size-8 rounded-full flex items-center justify-center text-[#262626] dark:text-[#E0E0E0] hover:bg-[#F3F3F5] dark:hover:bg-white/[0.06] transition cursor-pointer'
+              className='size-8 rounded-full flex items-center justify-center text-[#1e1e1e] dark:text-[#E0E0E0] hover:bg-[#F3F3F5] dark:hover:bg-white/[0.06] transition cursor-pointer'
             >
               <X className='size-4 stroke-[1.75]' />
             </button>
@@ -233,14 +230,14 @@ export default function WorkspaceSidebar({
                 className='text-left rounded-[22px] bg-[#FAFAFA] dark:bg-[#111111] hover:bg-[#F4F4F5] dark:hover:bg-[#161616] border border-[#F0F0F0] dark:border-white/[0.04] p-4 sm:p-5 min-h-[116px] flex flex-col justify-between gap-3 transition cursor-pointer group'
               >
                 <div className='flex items-center justify-between gap-2 w-full'>
-                  <span className='text-sm sm:text-[15px] font-normal text-[#1A1A1A] dark:text-[#E0E0E0] leading-snug'>
+                  <span className='text-sm sm:text-[15px] font-normal text-[#1e1e1e] dark:text-[#E0E0E0] leading-snug'>
                     {item.label}
                   </span>
-                  <ArrowRight className='size-4 stroke-[1.6] text-[#262626] dark:text-[#E0E0E0]/85 group-hover:translate-x-0.5 transition-transform shrink-0' />
+                  <ArrowRight className='size-4 stroke-[1.6] text-[#1e1e1e] dark:text-[#E0E0E0]/85 group-hover:translate-x-0.5 transition-transform shrink-0' />
                 </div>
 
                 {item.description ? (
-                  <p className='text-[11px] font-light text-[#8E8E93] dark:text-[#7A7A80] leading-[1.45] line-clamp-2'>
+                  <p className='text-[11px] font-light text-[#1e1e1e]/70 dark:text-[#E0E0E0]/65 leading-[1.45] line-clamp-2'>
                     {item.description}
                   </p>
                 ) : null}
@@ -263,10 +260,10 @@ export default function WorkspaceSidebar({
             </div>
 
             <div className='min-w-0 flex flex-col'>
-              <span className='text-sm font-normal text-[#1A1A1A] dark:text-[#E0E0E0] truncate'>
+              <span className='text-sm font-normal text-[#1e1e1e] dark:text-[#E0E0E0] truncate'>
                 {userName}
               </span>
-              <span className='text-xs font-light text-[#8E8E93] dark:text-[#7A7A80] truncate'>
+              <span className='text-xs font-light text-[#1e1e1e]/70 dark:text-[#E0E0E0]/65 truncate'>
                 {userEmail}
               </span>
             </div>
@@ -282,19 +279,19 @@ export default function WorkspaceSidebar({
             className='w-full h-12 px-3.5 rounded-2xl hover:bg-[#F7F7F7] dark:hover:bg-white/[0.04] flex items-center justify-between gap-3 text-left transition cursor-pointer'
           >
             <div className='flex items-center gap-3 min-w-0'>
-              <ReceiptText className='size-4 stroke-[1.6] text-[#262626] dark:text-[#E0E0E0]/85 shrink-0' />
-              <span className='text-sm font-normal text-[#262626] dark:text-[#E0E0E0] truncate'>
+              <ReceiptText className='size-4 stroke-[1.6] text-[#1e1e1e] dark:text-[#E0E0E0]/85 shrink-0' />
+              <span className='text-sm font-normal text-[#1e1e1e] dark:text-[#E0E0E0] truncate'>
                 Invoices
               </span>
             </div>
-            <ChevronRight className='size-4 stroke-[1.6] text-[#8E8E93] dark:text-[#7A7A80] shrink-0' />
+            <ChevronRight className='size-4 stroke-[1.6] text-[#1e1e1e]/60 dark:text-[#E0E0E0]/60 shrink-0' />
           </button>
 
           {/* Dark Mode Row + Capsule Switch */}
           <div className='w-full h-12 px-3.5 rounded-2xl flex items-center justify-between gap-3'>
             <div className='flex items-center gap-3 min-w-0'>
-              <Moon className='size-4 stroke-[1.6] text-[#262626] dark:text-[#E0E0E0]/85 shrink-0' />
-              <span className='text-sm font-normal text-[#262626] dark:text-[#E0E0E0] truncate'>
+              <Moon className='size-4 stroke-[1.6] text-[#1e1e1e] dark:text-[#E0E0E0]/85 shrink-0' />
+              <span className='text-sm font-normal text-[#1e1e1e] dark:text-[#E0E0E0] truncate'>
                 Dark mode
               </span>
             </div>
@@ -329,12 +326,12 @@ export default function WorkspaceSidebar({
             className='w-full h-12 px-3.5 rounded-2xl hover:bg-[#F7F7F7] dark:hover:bg-white/[0.04] flex items-center justify-between gap-3 text-left transition cursor-pointer'
           >
             <div className='flex items-center gap-3 min-w-0'>
-              <LogOut className='size-4 stroke-[1.6] text-[#262626] dark:text-[#E0E0E0]/85 shrink-0' />
-              <span className='text-sm font-normal text-[#262626] dark:text-[#E0E0E0] truncate'>
+              <LogOut className='size-4 stroke-[1.6] text-[#1e1e1e] dark:text-[#E0E0E0]/85 shrink-0' />
+              <span className='text-sm font-normal text-[#1e1e1e] dark:text-[#E0E0E0] truncate'>
                 Log out
               </span>
             </div>
-            <ChevronRight className='size-4 stroke-[1.6] text-[#8E8E93] dark:text-[#7A7A80] shrink-0' />
+            <ChevronRight className='size-4 stroke-[1.6] text-[#1e1e1e]/60 dark:text-[#E0E0E0]/60 shrink-0' />
           </button>
         </div>
       </aside>
