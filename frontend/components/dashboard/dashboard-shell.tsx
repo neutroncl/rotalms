@@ -164,7 +164,7 @@ export default function DashboardShell() {
     }
   }, [baseUrl, token])
 
-  const isLoadingUser = Boolean(token) && fetchedForToken !== token
+  void (Boolean(token) && fetchedForToken !== token)
   const displayFirstName = user?.first_name?.trim() || 'Student'
   const fullDisplayName = [user?.first_name?.trim(), user?.last_name?.trim()]
     .filter(Boolean)
@@ -175,7 +175,6 @@ export default function DashboardShell() {
       <div className='max-w-[90rem] mx-auto flex flex-col gap-5'>
         <TopBar
           firstName={displayFirstName}
-          isLoading={isLoadingUser}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           onMenuClick={() => setIsSidebarOpen(true)}
