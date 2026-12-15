@@ -340,6 +340,7 @@ export default function WorkspaceSidebar({
             </button>
           </div>
 
+
           {/* Log Out Row */}
           <button
             type='button'

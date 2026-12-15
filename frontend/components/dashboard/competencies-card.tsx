@@ -1,6 +1,7 @@
 'use client'
 
-import { useId, useMemo } from 'react'
+import { useId, useMemo, useState } from 'react'
+import { ChevronDown } from 'lucide-react'
 
 export interface CompetencyItem {
   id?: string
@@ -19,16 +20,19 @@ export interface CompetenciesCardProps {
   title?: string
   subtitle?: string
   items?: CompetencyItem[]
-  innerRadius?: number
-  outerRadius?: number
+  periods?: string[]
+  defaultPeriod?: string
+  onPeriodChange?: (period: string) => void
 }
 
 const DEFAULT_COMPETENCIES: CompetencyItem[] = [
-  { id: 'ux', label: 'UX Research', value: 34, color: '#95FF00' },
-  { id: 'ui', label: 'Visual & UI', value: 28, color: '#34C759' },
-  { id: 'proto', label: 'Prototyping', value: 22, color: '#FF6B4A' },
-  { id: 'systems', label: 'Design Systems', value: 16, color: '#FFD60A' },
+  { id: 'ui-design', label: 'UI Design', value: 33, color: '#FF8A54' },
+  { id: 'prototyping-right', label: 'Prototyping', value: 32, color: '#B35B3B' },
+  { id: 'product-strategy', label: 'Product Strategy', value: 32, color: '#3F2217' },
+  { id: 'prototyping-left', label: 'Prototyping', value: 33, color: '#874830' },
 ]
+
+const DEFAULT_PERIODS = ['All time', 'Last 30 days', 'Last 7 days']
 
 function getItemWeight(item: CompetencyItem): number {
   const raw =
@@ -75,24 +79,39 @@ function describeArc(
   ].join(' ')
 }
 
+function fmt(n: number): string {
+  return n.toFixed(2)
+}
+
 export default function CompetenciesCard({
   title = 'Core Competencies',
-  subtitle = 'Skill distribution across modules',
+  subtitle,
   items = DEFAULT_COMPETENCIES,
-  innerRadius = 56,
-  outerRadius = 86,
+  periods = DEFAULT_PERIODS,
+  defaultPeriod = 'All time',
+  onPeriodChange,
 }: CompetenciesCardProps) {
   const uid = useId().replace(/:/g, '')
-  const cx = 110
-  const cy = 110
-  const midR = (innerRadius + outerRadius) / 2
-  const strokeWidth = Math.max(8, outerRadius - innerRadius)
+  const [selectedPeriod, setSelectedPeriod] = useState(defaultPeriod)
+
+  // ViewBox sized so left & right leader-line callouts sit cleanly inside the SVG canvas
+  const viewW = 520
+  const viewH = 310
+  const cx = viewW / 2
+  const cy = viewH / 2 + 6
+  const ringR = 84
+  const ringStroke = 28
+  const outerGuideR = 114
+
+  const totalWeight = useMemo(
+    () => items.reduce((acc, item) => acc + getItemWeight(item), 0),
+    [items]
+  )
 
   const segments = useMemo(() => {
-    const total = items.reduce((acc, item) => acc + getItemWeight(item), 0)
-    if (total <= 0) return []
+    if (totalWeight <= 0 || items.length === 0) return []
 
-    const gapDeg = items.length > 1 ? 4 : 0
+    const gapDeg = items.length > 1 ? 8 : 0
     const usableDeg = Math.max(0, 360 - gapDeg * items.length)
 
     return items
@@ -102,135 +121,257 @@ export default function CompetenciesCard({
           startAngle: number
           endAngle: number
           midAngle: number
+          pct: number
           nextCursor: number
         }>
       >((acc, item) => {
-        const prevCursor = acc.length > 0 ? acc[acc.length - 1].nextCursor : -90
-        const span = (getItemWeight(item) / total) * usableDeg
+        const prevCursor = acc.length > 0 ? acc[acc.length - 1].nextCursor : -145
+        const weight = getItemWeight(item)
+        const span = (weight / totalWeight) * usableDeg
         const startAngle = prevCursor
         const endAngle = startAngle + span
         const midAngle = startAngle + span / 2
+        const pct = Math.round((weight / totalWeight) * 100)
 
         acc.push({
           item,
           startAngle,
           endAngle,
           midAngle,
+          pct,
           nextCursor: endAngle + gapDeg,
         })
         return acc
       }, [])
-      .map(({ item, startAngle, endAngle, midAngle }) => ({
-        item,
-        startAngle,
-        endAngle,
-        midAngle,
-        midR,
-      }))
-  }, [items, midR])
+      .map(({ item, startAngle, endAngle, midAngle, pct }) => {
+        const dot = polarToCartesian(cx, cy, ringR, midAngle)
+        const isRight = Math.cos((midAngle * Math.PI) / 180) >= 0
+        const elbowR = ringR + 26
+        const elbow = polarToCartesian(cx, cy, elbowR, midAngle)
+        const elbowY = Math.max(24, Math.min(viewH - 24, elbow.y))
+        const endX = isRight ? cx + 132 : cx - 132
+        const textX = isRight ? endX + 8 : endX - 8
 
-  const totalWeight = useMemo(
-    () => items.reduce((acc, item) => acc + getItemWeight(item), 0),
-    [items]
-  )
+        const pathD = describeArc(cx, cy, ringR, startAngle, endAngle)
+        const leaderPathD = [
+          `M ${fmt(dot.x)} ${fmt(dot.y)}`,
+          `L ${fmt(elbow.x)} ${fmt(elbowY)}`,
+          `L ${fmt(endX)} ${fmt(elbowY)}`,
+        ].join(' ')
+
+        return {
+          item,
+          label: getItemLabel(item, 0),
+          pct,
+          color: item.color || '#FF8A54',
+          pathD,
+          leaderPathD,
+          dot,
+          endX,
+          elbowY,
+          textX,
+          isRight,
+        }
+      })
+      .map((seg, idx) => ({
+        ...seg,
+        label: getItemLabel(seg.item, idx),
+      }))
+  }, [items, totalWeight, cx, cy, ringR])
+
+  const handleSelectPeriod = (next: string) => {
+    setSelectedPeriod(next)
+    onPeriodChange?.(next)
+  }
 
   return (
     <section
       aria-labelledby={`competencies-title-${uid}`}
-      className='bg-white dark:bg-[#0A0A0A] rounded-[28px] p-5 sm:p-6 border border-[#EFEFEF] dark:border-white/[0.04] flex flex-col justify-between gap-5 h-full font-[family-name:var(--font-neue-machina)]'
+      className='bg-white dark:bg-[#0A0A0A] text-[#1e1e1e] dark:text-[#E0E0E0] rounded-[28px] p-5 sm:p-6 border border-[#EFEFEF] dark:border-white/[0.04] flex flex-col justify-between gap-4 h-full font-[family-name:var(--font-neue-machina)]'
     >
-      <div>
-        <h3
-          id={`competencies-title-${uid}`}
-          className='text-sm sm:text-base font-normal text-[#1e1e1e] dark:text-[#E0E0E0]'
-        >
-          {title}
-        </h3>
-        <p className='text-xs font-light text-[#8E8E93] dark:text-[#71717A] mt-0.5'>
-          {subtitle}
-        </p>
-      </div>
-
-      <div className='flex flex-col sm:flex-row items-center justify-between gap-5 my-auto'>
-        <div className='relative size-[220px] shrink-0'>
-          <svg
-            viewBox='0 0 220 220'
-            className='w-full h-full block select-none'
-            role='img'
-            aria-label={title}
+      {/* Header + Period Selector */}
+      <div className='flex items-start justify-between gap-3'>
+        <div>
+          <h3
+            id={`competencies-title-${uid}`}
+            className='text-base sm:text-[18px] font-normal tracking-[-0.01em] text-[#1e1e1e] dark:text-[#E0E0E0]'
           >
-            <circle
-              cx={cx}
-              cy={cy}
-              r={midR}
-              fill='none'
-              stroke='currentColor'
-              strokeWidth={strokeWidth}
-              className='text-[#F3F3F5] dark:text-white/[0.05]'
-            />
-
-            {segments.map(({ item, startAngle, endAngle }, idx) => {
-              const label = getItemLabel(item, idx)
-              const color = item.color || '#95FF00'
-              const pathData = describeArc(cx, cy, midR, startAngle, endAngle)
-
-              return (
-                <path
-                  key={item.id ?? `${label}-${idx}`}
-                  d={pathData}
-                  fill='none'
-                  stroke={color}
-                  strokeWidth={strokeWidth}
-                  strokeLinecap='round'
-                  className='transition-opacity hover:opacity-85'
-                >
-                  <title>
-                    {label}: {getItemWeight(item)}
-                  </title>
-                </path>
-              )
-            })}
-          </svg>
-
-          <div className='pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center'>
-            <span className='font-numeric text-2xl sm:text-[26px] font-normal text-[#1e1e1e] dark:text-[#E0E0E0] tabular-nums leading-none'>
-              {totalWeight}
-            </span>
-            <span className='text-[11px] font-light text-[#8E8E93] dark:text-[#71717A] mt-1'>
-              Total Points
-            </span>
-          </div>
+            {title}
+          </h3>
+          {subtitle ? (
+            <p className='text-xs font-light text-[#1e1e1e]/65 dark:text-[#E0E0E0]/60 mt-0.5'>
+              {subtitle}
+            </p>
+          ) : null}
         </div>
 
-        <ul className='w-full flex flex-col gap-3'>
-          {items.map((item, idx) => {
-            const label = getItemLabel(item, idx)
-            const weight = getItemWeight(item)
-            const pct =
-              totalWeight > 0 ? Math.round((weight / totalWeight) * 100) : 0
-
-            return (
-              <li
-                key={item.id ?? `${label}-${idx}`}
-                className='flex items-center justify-between gap-3 text-xs sm:text-sm'
+        <div className='relative shrink-0'>
+          <select
+            aria-label='Filter competencies time range'
+            value={selectedPeriod}
+            onChange={(e) => handleSelectPeriod(e.target.value)}
+            className='appearance-none h-9 pl-3.5 pr-8 rounded-full bg-[#F7F7F7] dark:bg-[#121212] border border-[#E8E8E8] dark:border-white/[0.07] text-xs font-normal text-[#1e1e1e] dark:text-[#E0E0E0] focus:outline-none cursor-pointer'
+          >
+            {periods.map((period) => (
+              <option
+                key={period}
+                value={period}
+                className='bg-white dark:bg-[#121212] text-[#1e1e1e] dark:text-[#E0E0E0]'
               >
-                <div className='flex items-center gap-2.5 min-w-0'>
-                  <span
-                    className='size-2.5 rounded-full shrink-0'
-                    style={{ backgroundColor: item.color || '#95FF00' }}
-                  />
-                  <span className='text-[#1e1e1e] dark:text-[#E0E0E0] truncate'>
-                    {label}
-                  </span>
-                </div>
+                {period}
+              </option>
+            ))}
+          </select>
+          <ChevronDown className='size-3.5 stroke-[1.6] text-[#1e1e1e]/75 dark:text-[#E0E0E0]/75 pointer-events-none absolute right-3 top-1/2 -translate-y-1/2' />
+        </div>
+      </div>
 
-                <span className='font-numeric text-xs text-[#8E8E93] dark:text-[#71717A] tabular-nums shrink-0'>
-                  {pct}%
-                </span>
-              </li>
-            )
-          })}
-        </ul>
+      {/* Ring + Leader Callouts */}
+      <div className='relative w-full flex items-center justify-center my-auto'>
+        <svg
+          viewBox={`0 0 ${viewW} ${viewH}`}
+          className='w-full max-w-[520px] h-auto block select-none overflow-visible'
+          role='img'
+          aria-label={title}
+        >
+          <defs>
+            <marker
+              id={`arrow-right-${uid}`}
+              viewBox='0 0 8 8'
+              refX='6'
+              refY='4'
+              markerWidth='6'
+              markerHeight='6'
+              orient='auto-start-reverse'
+            >
+              <path
+                d='M 1.5 1.5 L 6 4 L 1.5 6.5'
+                fill='none'
+                stroke='currentColor'
+                strokeWidth='1.3'
+                strokeLinecap='round'
+                strokeLinejoin='round'
+              />
+            </marker>
+            <marker
+              id={`arrow-left-${uid}`}
+              viewBox='0 0 8 8'
+              refX='2'
+              refY='4'
+              markerWidth='6'
+              markerHeight='6'
+              orient='auto'
+            >
+              <path
+                d='M 6.5 1.5 L 2 4 L 6.5 6.5'
+                fill='none'
+                stroke='currentColor'
+                strokeWidth='1.3'
+                strokeLinecap='round'
+                strokeLinejoin='round'
+              />
+            </marker>
+          </defs>
+
+          {/* Subtle Outer Guide Ring */}
+          <circle
+            cx={cx}
+            cy={cy}
+            r={outerGuideR}
+            fill='none'
+            stroke='currentColor'
+            strokeWidth='1'
+            className='text-[#EAEAEA] dark:text-white/[0.06]'
+          />
+
+          {/* Base Track Ring */}
+          <circle
+            cx={cx}
+            cy={cy}
+            r={ringR}
+            fill='none'
+            stroke='currentColor'
+            strokeWidth={ringStroke}
+            className='text-[#F3F3F5] dark:text-white/[0.04]'
+          />
+
+          {/* Segments */}
+          {segments.map((seg, idx) => (
+            <path
+              key={seg.item.id ?? `${seg.label}-${idx}`}
+              d={seg.pathD}
+              fill='none'
+              stroke={seg.color}
+              strokeWidth={ringStroke}
+              strokeLinecap='round'
+              className='transition-opacity hover:opacity-90'
+            />
+          ))}
+
+          {/* Leader Lines + Dots + Labels */}
+          {segments.map((seg, idx) => (
+            <g
+              key={`leader-${seg.item.id ?? `${seg.label}-${idx}`}`}
+              className='text-[#1e1e1e] dark:text-[#E0E0E0]'
+            >
+              <path
+                d={seg.leaderPathD}
+                fill='none'
+                stroke='currentColor'
+                strokeWidth='1.1'
+                strokeLinejoin='round'
+                markerEnd={
+                  seg.isRight
+                    ? `url(#arrow-right-${uid})`
+                    : `url(#arrow-left-${uid})`
+                }
+                className='opacity-75'
+              />
+
+              <circle
+                cx={seg.dot.x}
+                cy={seg.dot.y}
+                r='3.5'
+                fill='currentColor'
+              />
+
+              <text
+                x={seg.textX}
+                y={seg.elbowY - 3}
+                textAnchor={seg.isRight ? 'start' : 'end'}
+                className='text-[13px] font-normal fill-[#1e1e1e] dark:fill-[#E0E0E0]'
+              >
+                {seg.label}
+              </text>
+              <text
+                x={seg.textX}
+                y={seg.elbowY + 13}
+                textAnchor={seg.isRight ? 'start' : 'end'}
+                className='font-numeric text-[11px] font-light fill-[#1e1e1e]/60 dark:fill-[#E0E0E0]/60 tabular-nums'
+              >
+                {seg.pct}%
+              </text>
+            </g>
+          ))}
+
+          {/* Center Total Readout */}
+          <text
+            x={cx}
+            y={cy - 4}
+            textAnchor='middle'
+            className='font-numeric text-[28px] font-normal fill-[#1e1e1e] dark:fill-[#E0E0E0] tabular-nums'
+          >
+            {totalWeight > 0 ? '100%' : '0%'}
+          </text>
+          <text
+            x={cx}
+            y={cy + 16}
+            textAnchor='middle'
+            className='text-[12px] font-light fill-[#1e1e1e]/65 dark:fill-[#E0E0E0]/60'
+          >
+            Total
+          </text>
+        </svg>
       </div>
     </section>
   )

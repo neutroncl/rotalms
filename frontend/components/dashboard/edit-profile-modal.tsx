@@ -1,7 +1,13 @@
 'use client'
 
 import { useEffect, useState, type FormEvent } from 'react'
-import { X } from 'lucide-react'
+import {
+  ArrowRight,
+  ChevronDown,
+  CircleDollarSign,
+  Info,
+  User,
+} from 'lucide-react'
 import type { CurrentUser } from './dashboard-shell'
 
 export interface EditProfileModalProps {
@@ -16,6 +22,8 @@ interface EditProfileFormValues {
   first_name: string
   last_name: string
   email: string
+  country_code: string
+  phone: string
   bio: string
 }
 
@@ -25,6 +33,8 @@ interface EditProfileFormProps {
   onClose: () => void
   onSaved: (updated: CurrentUser) => void
 }
+
+const COUNTRY_CODES = ['+49', '+98', '+1', '+44', '+971']
 
 function getAuthToken(): string | null {
   if (typeof window === 'undefined') return null
@@ -74,6 +84,9 @@ function EditProfileForm({
           first_name: form.first_name.trim(),
           last_name: form.last_name.trim(),
           email: form.email.trim(),
+          phone: form.phone.trim()
+            ? `${form.country_code}${form.phone.trim()}`
+            : '',
           bio: form.bio.trim(),
         }),
       })
@@ -117,95 +130,214 @@ function EditProfileForm({
     <div
       role='dialog'
       aria-modal='true'
-      aria-label='Edit profile'
+      aria-label='Edit Profile'
       onClick={onClose}
-      className='fixed inset-0 z-50 flex items-center justify-center bg-black/50 dark:bg-black/75 backdrop-blur-[2px] p-4 font-[family-name:var(--font-neue-machina)]'
+      className='fixed inset-0 z-50 flex items-center justify-center bg-black/50 dark:bg-black/75 backdrop-blur-[2px] p-4 overflow-y-auto font-[family-name:var(--font-neue-machina)]'
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className='w-full max-w-lg rounded-[28px] bg-white dark:bg-[#0A0A0A] text-[#1e1e1e] dark:text-[#E0E0E0] border border-[#EFEFEF] dark:border-white/[0.06] p-6 shadow-2xl'
+        className='w-full max-w-[540px] rounded-[30px] bg-white dark:bg-[#0A0A0A] text-[#1e1e1e] dark:text-[#E0E0E0] border border-[#EFEFEF] dark:border-white/[0.06] shadow-2xl overflow-hidden my-auto'
       >
-        <div className='flex items-center justify-between gap-3 mb-5'>
-          <h2 className='text-lg sm:text-xl font-normal'>Edit Profile</h2>
-          <button
-            type='button'
-            onClick={onClose}
-            aria-label='Close edit profile modal'
-            className='size-8 rounded-full flex items-center justify-center hover:bg-[#F3F3F5] dark:hover:bg-white/[0.06] transition cursor-pointer'
-          >
-            <X className='size-4 stroke-[1.75]' />
-          </button>
+        {/* Header */}
+        <div className='px-6 sm:px-8 pt-6 pb-5 border-b border-[#F2F2F2] dark:border-white/[0.06]'>
+          <h2 className='text-2xl sm:text-[26px] font-normal tracking-[-0.02em] text-[#1e1e1e] dark:text-[#E0E0E0]'>
+            Edit Profile
+          </h2>
         </div>
 
-        <form onSubmit={handleSubmit} className='flex flex-col gap-4'>
+        {/* Form Body */}
+        <form
+          onSubmit={handleSubmit}
+          className='px-6 sm:px-8 py-6 flex flex-col gap-5'
+        >
+          {/* Row 1: First Name + Last name */}
           <div className='grid grid-cols-1 sm:grid-cols-2 gap-4'>
-            <label className='flex flex-col gap-1.5 text-xs'>
-              <span>First Name</span>
-              <input
-                type='text'
-                value={form.first_name}
-                onChange={(e) =>
-                  setForm((prev) => ({ ...prev, first_name: e.target.value }))
-                }
-                className='h-11 px-3.5 rounded-2xl bg-[#FAFAFA] dark:bg-[#111111] border border-[#EAEAEA] dark:border-white/[0.08] text-sm focus:outline-none focus:ring-2 focus:ring-[#95FF00]/40'
-              />
-            </label>
+            <div className='flex flex-col gap-2'>
+              <label
+                htmlFor='edit-profile-first-name'
+                className='text-[13px] font-normal text-[#1e1e1e] dark:text-[#E0E0E0]'
+              >
+                First Name
+              </label>
+              <div className='h-[52px] rounded-[16px] bg-white dark:bg-[#0E0E0E] border border-[#ECECEC] dark:border-white/[0.08] px-4 flex items-center gap-3 focus-within:border-[#B8C4A8] dark:focus-within:border-white/[0.2] transition'>
+                <User className='size-4 stroke-[1.6] text-[#1e1e1e] dark:text-[#E0E0E0] shrink-0' />
+                <span
+                  aria-hidden='true'
+                  className='h-5 w-px bg-[#E5E5E5] dark:bg-white/[0.08] shrink-0'
+                />
+                <input
+                  id='edit-profile-first-name'
+                  type='text'
+                  value={form.first_name}
+                  placeholder='Empty Text'
+                  onChange={(e) =>
+                    setForm((prev) => ({ ...prev, first_name: e.target.value }))
+                  }
+                  className='w-full bg-transparent text-sm text-[#1e1e1e] dark:text-[#E0E0E0] placeholder:text-[#B5B5B5] dark:placeholder:text-[#8E8E93] focus:outline-none'
+                />
+              </div>
+            </div>
 
-            <label className='flex flex-col gap-1.5 text-xs'>
-              <span>Last Name</span>
-              <input
-                type='text'
-                value={form.last_name}
-                onChange={(e) =>
-                  setForm((prev) => ({ ...prev, last_name: e.target.value }))
-                }
-                className='h-11 px-3.5 rounded-2xl bg-[#FAFAFA] dark:bg-[#111111] border border-[#EAEAEA] dark:border-white/[0.08] text-sm focus:outline-none focus:ring-2 focus:ring-[#95FF00]/40'
-              />
-            </label>
+            <div className='flex flex-col gap-2'>
+              <label
+                htmlFor='edit-profile-last-name'
+                className='text-[13px] font-normal text-[#1e1e1e] dark:text-[#E0E0E0]'
+              >
+                Last name
+              </label>
+              <div className='h-[52px] rounded-[16px] bg-white dark:bg-[#0E0E0E] border border-[#ECECEC] dark:border-white/[0.08] px-4 flex items-center gap-3 focus-within:border-[#B8C4A8] dark:focus-within:border-white/[0.2] transition'>
+                <User className='size-4 stroke-[1.6] text-[#1e1e1e] dark:text-[#E0E0E0] shrink-0' />
+                <span
+                  aria-hidden='true'
+                  className='h-5 w-px bg-[#E5E5E5] dark:bg-white/[0.08] shrink-0'
+                />
+                <input
+                  id='edit-profile-last-name'
+                  type='text'
+                  value={form.last_name}
+                  placeholder='Empty Text'
+                  onChange={(e) =>
+                    setForm((prev) => ({ ...prev, last_name: e.target.value }))
+                  }
+                  className='w-full bg-transparent text-sm text-[#1e1e1e] dark:text-[#E0E0E0] placeholder:text-[#B5B5B5] dark:placeholder:text-[#8E8E93] focus:outline-none'
+                />
+              </div>
+            </div>
           </div>
 
-          <label className='flex flex-col gap-1.5 text-xs'>
-            <span>Email</span>
-            <input
-              type='email'
-              value={form.email}
-              onChange={(e) =>
-                setForm((prev) => ({ ...prev, email: e.target.value }))
-              }
-              className='h-11 px-3.5 rounded-2xl bg-[#FAFAFA] dark:bg-[#111111] border border-[#EAEAEA] dark:border-white/[0.08] text-sm focus:outline-none focus:ring-2 focus:ring-[#95FF00]/40'
-            />
-          </label>
+          {/* Email Address */}
+          <div className='flex flex-col gap-2'>
+            <div className='flex items-center justify-between gap-2'>
+              <label
+                htmlFor='edit-profile-email'
+                className='text-[13px] font-normal text-[#1e1e1e] dark:text-[#E0E0E0]'
+              >
+                Email Address
+              </label>
+              <span className='text-xs font-light text-[#A3A3A3] dark:text-[#7A7A80]'>
+                simple Text
+              </span>
+            </div>
 
-          <label className='flex flex-col gap-1.5 text-xs'>
-            <span>Bio</span>
-            <textarea
-              rows={4}
-              value={form.bio}
-              onChange={(e) =>
-                setForm((prev) => ({ ...prev, bio: e.target.value }))
-              }
-              className='p-3.5 rounded-2xl bg-[#FAFAFA] dark:bg-[#111111] border border-[#EAEAEA] dark:border-white/[0.08] text-sm resize-none focus:outline-none focus:ring-2 focus:ring-[#95FF00]/40'
-            />
-          </label>
+            <div className='relative h-[52px] rounded-[16px] bg-white dark:bg-[#0E0E0E] border border-[#ECECEC] dark:border-white/[0.08] px-4 flex items-center gap-3 focus-within:border-[#B8C4A8] dark:focus-within:border-white/[0.2] transition'>
+              <CircleDollarSign className='size-4 stroke-[1.6] text-[#1e1e1e] dark:text-[#E0E0E0] shrink-0' />
+              <span
+                aria-hidden='true'
+                className='h-5 w-px bg-[#E5E5E5] dark:bg-white/[0.08] shrink-0'
+              />
+              <input
+                id='edit-profile-email'
+                type='email'
+                value={form.email}
+                placeholder='Empty Text'
+                onChange={(e) =>
+                  setForm((prev) => ({ ...prev, email: e.target.value }))
+                }
+                className='w-full bg-transparent pr-6 text-sm text-[#1e1e1e] dark:text-[#E0E0E0] placeholder:text-[#B5B5B5] dark:placeholder:text-[#8E8E93] focus:outline-none'
+              />
+              <ChevronDown className='size-4 stroke-[1.6] text-[#1e1e1e] dark:text-[#E0E0E0] pointer-events-none shrink-0' />
+            </div>
+          </div>
 
-          {error ? (
-            <p className='text-xs text-[#FF453A]'>{error}</p>
-          ) : null}
-
-          <div className='flex items-center justify-end gap-2.5 pt-2'>
-            <button
-              type='button'
-              onClick={onClose}
-              className='h-10 px-4 rounded-full border border-[#EAEAEA] dark:border-white/[0.1] text-xs sm:text-sm hover:bg-[#F5F5F5] dark:hover:bg-white/[0.05] transition cursor-pointer'
+          {/* Phone number + privacy note */}
+          <div className='flex flex-col gap-2'>
+            <label
+              htmlFor='edit-profile-phone'
+              className='text-[13px] font-normal text-[#1e1e1e] dark:text-[#E0E0E0]'
             >
-              Cancel
-            </button>
+              Phone number
+            </label>
+
+            <div className='h-[52px] rounded-[16px] bg-white dark:bg-[#0E0E0E] border border-[#ECECEC] dark:border-white/[0.08] px-4 flex items-center gap-3 focus-within:border-[#B8C4A8] dark:focus-within:border-white/[0.2] transition'>
+              <div className='relative flex items-center gap-1.5 shrink-0'>
+                <select
+                  aria-label='Country code'
+                  value={form.country_code}
+                  onChange={(e) =>
+                    setForm((prev) => ({
+                      ...prev,
+                      country_code: e.target.value,
+                    }))
+                  }
+                  className='appearance-none bg-transparent pr-5 text-sm font-normal text-[#1e1e1e] dark:text-[#E0E0E0] focus:outline-none cursor-pointer'
+                >
+                  {COUNTRY_CODES.map((code) => (
+                    <option
+                      key={code}
+                      value={code}
+                      className='bg-white dark:bg-[#0E0E0E] text-[#1e1e1e] dark:text-[#E0E0E0]'
+                    >
+                      {code}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className='size-3.5 stroke-[1.7] text-[#1e1e1e] dark:text-[#E0E0E0] pointer-events-none' />
+              </div>
+
+              <span
+                aria-hidden='true'
+                className='h-5 w-px bg-[#E5E5E5] dark:bg-white/[0.08] shrink-0'
+              />
+
+              <input
+                id='edit-profile-phone'
+                type='tel'
+                value={form.phone}
+                placeholder='Empty Text'
+                onChange={(e) =>
+                  setForm((prev) => ({ ...prev, phone: e.target.value }))
+                }
+                className='w-full bg-transparent text-sm text-[#1e1e1e] dark:text-[#E0E0E0] placeholder:text-[#B5B5B5] dark:placeholder:text-[#8E8E93] focus:outline-none'
+              />
+            </div>
+
+            <div className='flex items-center justify-between gap-2 pt-0.5'>
+              <p className='text-xs font-normal text-[#525252] dark:text-[#5A5A5E]'>
+                This section will not be displayed publicly on the profile.
+              </p>
+              <Info className='size-4 stroke-[1.5] text-[#525252] dark:text-[#5A5A5E] shrink-0' />
+            </div>
+          </div>
+
+          {/* Bio */}
+          <div className='flex flex-col gap-2'>
+            <label
+              htmlFor='edit-profile-bio'
+              className='text-[13px] font-normal text-[#1e1e1e] dark:text-[#E0E0E0]'
+            >
+              Bio
+            </label>
+
+            <div className='min-h-[146px] rounded-[20px] bg-white dark:bg-[#0E0E0E] border border-[#ECECEC] dark:border-white/[0.08] p-4 flex items-start gap-3 focus-within:border-[#B8C4A8] dark:focus-within:border-white/[0.2] transition'>
+              <Info className='size-4 stroke-[1.6] text-[#1e1e1e] dark:text-[#E0E0E0] mt-0.5 shrink-0' />
+              <span
+                aria-hidden='true'
+                className='h-5 w-px bg-[#E5E5E5] dark:bg-white/[0.08] mt-0.5 shrink-0'
+              />
+              <textarea
+                id='edit-profile-bio'
+                rows={4}
+                value={form.bio}
+                placeholder='Write a bio about yourself'
+                onChange={(e) =>
+                  setForm((prev) => ({ ...prev, bio: e.target.value }))
+                }
+                className='w-full h-full min-h-[112px] bg-transparent text-sm text-[#1e1e1e] dark:text-[#E0E0E0] placeholder:text-[#B5B5B5] dark:placeholder:text-[#8E8E93] resize-none focus:outline-none'
+              />
+            </div>
+          </div>
+
+          {error ? <p className='text-xs text-[#FF453A]'>{error}</p> : null}
+
+          {/* Primary Lime Pill CTA */}
+          <div className='pt-1'>
             <button
               type='submit'
               disabled={isSaving}
-              className='h-10 px-5 rounded-full bg-[#1e1e1e] dark:bg-[#E0E0E0] text-white dark:text-[#0A0A0A] text-xs sm:text-sm font-medium disabled:opacity-60 transition cursor-pointer'
+              className='w-full h-[52px] rounded-full bg-[#8CF000] hover:bg-[#82E000] active:scale-[0.995] disabled:opacity-60 text-[#1e1e1e] text-sm sm:text-[15px] font-normal flex items-center justify-center gap-2 transition cursor-pointer'
             >
-              {isSaving ? 'Saving...' : 'Save'}
+              <span>{isSaving ? 'Saving changes...' : 'Save changes'}</span>
+              <ArrowRight className='size-4 stroke-[1.8]' />
             </button>
           </div>
         </form>
@@ -227,6 +359,8 @@ export default function EditProfileModal({
     first_name: profile?.first_name ?? '',
     last_name: profile?.last_name ?? '',
     email: profile?.email ?? '',
+    country_code: '+49',
+    phone: '',
     bio: profile?.bio ?? '',
   }
 
