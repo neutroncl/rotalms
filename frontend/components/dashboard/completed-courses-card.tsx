@@ -20,12 +20,12 @@ export interface CompletedCoursesCardProps {
 
 const DEFAULT_COMPLETED_COURSES: CompletedCourseItem[] = [
   {
-    id: 'completed-1',
-    title: 'UI/UX Product Design From Zero to Pro',
-    tags: ['UX Research', 'Wireframing', 'UI Design'],
-    durationLabel: '8-week program',
-    completedLabel: 'Completed in May 2026',
-    bannerUrl: '/avatar.jpg',
+  id: 'completed-1',
+  title: 'G.C.E. O/L Science Grade 11 — Lesson 01: Chemical Basis of Life',
+  tags: ['G.C.E. O/L', 'Science', 'Sri Lanka K-12', 'Past Papers'],
+  durationLabel: 'Full Lesson & Past Papers Discussion',
+  completedLabel: 'Target A+ Grade Program',
+  bannerUrl: '/images/chemistry.jpeg',
   },
   {
     id: 'completed-2',

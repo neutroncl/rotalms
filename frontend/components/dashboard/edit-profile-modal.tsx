@@ -35,6 +35,7 @@ interface EditProfileFormProps {
 }
 
 const COUNTRY_CODES = ['+49', '+98', '+1', '+44', '+971']
+const AUTH_STORAGE_EVENT = 'rota-auth-storage'
 
 function getAuthToken(): string | null {
   if (typeof window === 'undefined') return null
@@ -43,6 +44,43 @@ function getAuthToken(): string | null {
     localStorage.getItem('access') ||
     localStorage.getItem('token')
   )
+}
+
+function syncJwtTokensIfPresent(raw: unknown) {
+  if (typeof window === 'undefined' || !raw || typeof raw !== 'object') return
+  const obj = raw as Record<string, unknown>
+  const container =
+    obj.data && typeof obj.data === 'object'
+      ? (obj.data as Record<string, unknown>)
+      : obj
+
+  const access =
+    typeof container.access === 'string'
+      ? container.access
+      : typeof container.access_token === 'string'
+        ? container.access_token
+        : null
+  const refresh =
+    typeof container.refresh === 'string'
+      ? container.refresh
+      : typeof container.refresh_token === 'string'
+        ? container.refresh_token
+        : null
+
+  let updated = false
+  if (access) {
+    localStorage.setItem('access_token', access)
+    localStorage.setItem('access', access)
+    updated = true
+  }
+  if (refresh) {
+    localStorage.setItem('refresh_token', refresh)
+    localStorage.setItem('refresh', refresh)
+    updated = true
+  }
+  if (updated) {
+    window.dispatchEvent(new Event(AUTH_STORAGE_EVENT))
+  }
 }
 
 function EditProfileForm({
@@ -83,11 +121,6 @@ function EditProfileForm({
         body: JSON.stringify({
           first_name: form.first_name.trim(),
           last_name: form.last_name.trim(),
-          email: form.email.trim(),
-          phone: form.phone.trim()
-            ? `${form.country_code}${form.phone.trim()}`
-            : '',
-          bio: form.bio.trim(),
         }),
       })
 
@@ -101,6 +134,8 @@ function EditProfileForm({
       } catch {
         data = null
       }
+
+      syncJwtTokensIfPresent(data)
 
       const payload =
         data && typeof data === 'object'
@@ -132,7 +167,8 @@ function EditProfileForm({
       aria-modal='true'
       aria-label='Edit Profile'
       onClick={onClose}
-      className='fixed inset-0 z-50 flex items-center justify-center bg-black/50 dark:bg-black/75 backdrop-blur-[2px] p-4 overflow-y-auto font-[family-name:var(--font-neue-machina)]'
+      style={{ fontFamily: "var(--font-lato), 'Lato', sans-serif" }}
+      className='fixed inset-0 z-50 flex items-center justify-center bg-black/50 dark:bg-black/75 backdrop-blur-[2px] p-4 overflow-y-auto font-[family-name:var(--font-lato)]'
     >
       <div
         onClick={(e) => e.stopPropagation()}
@@ -239,7 +275,7 @@ function EditProfileForm({
             </div>
           </div>
 
-          {/* Phone number + privacy note */}
+          {/* Phone number + privacy note (kept in UI) */}
           <div className='flex flex-col gap-2'>
             <label
               htmlFor='edit-profile-phone'
@@ -259,7 +295,11 @@ function EditProfileForm({
                       country_code: e.target.value,
                     }))
                   }
-                  className='appearance-none bg-transparent pr-5 text-sm font-normal text-[#1e1e1e] dark:text-[#E0E0E0] focus:outline-none cursor-pointer'
+                  style={{
+                    fontFamily:
+                      "var(--font-neue-machina), var(--font-lato), sans-serif",
+                  }}
+                  className='font-[family-name:var(--font-neue-machina)] appearance-none bg-transparent pr-5 text-sm font-normal text-[#1e1e1e] dark:text-[#E0E0E0] tabular-nums focus:outline-none cursor-pointer'
                 >
                   {COUNTRY_CODES.map((code) => (
                     <option
@@ -287,7 +327,11 @@ function EditProfileForm({
                 onChange={(e) =>
                   setForm((prev) => ({ ...prev, phone: e.target.value }))
                 }
-                className='w-full bg-transparent text-sm text-[#1e1e1e] dark:text-[#E0E0E0] placeholder:text-[#B5B5B5] dark:placeholder:text-[#8E8E93] focus:outline-none'
+                style={{
+                  fontFamily:
+                    "var(--font-neue-machina), var(--font-lato), sans-serif",
+                }}
+                className='font-[family-name:var(--font-neue-machina)] w-full bg-transparent text-sm text-[#1e1e1e] dark:text-[#E0E0E0] placeholder:font-[family-name:var(--font-lato)] placeholder:text-[#B5B5B5] dark:placeholder:text-[#8E8E93] tabular-nums focus:outline-none'
               />
             </div>
 

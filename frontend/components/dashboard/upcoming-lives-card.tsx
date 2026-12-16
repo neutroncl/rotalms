@@ -23,18 +23,18 @@ export interface UpcomingLivesCardProps {
 }
 
 const DEFAULT_SESSIONS: LiveSessionItem[] = [
-  {
-    id: 'session-1',
-    statusBadge: 'Live Now',
-    isLive: true,
-    title: 'How to communicate with the employer',
-    courseName: 'Design System Mastery',
-    dateText: 'Monday, May 11',
-    timeText: '15:30 Pm',
-    watchingCount: '+98',
-    bannerUrl: '/avatar.jpg',
-    avatars: ['/avatar.jpg', '/avatar.jpg', '/avatar.jpg'],
-  },
+{
+  id: 'session-1',
+  statusBadge: 'Live Now',
+  isLive: true,
+  title: 'Grade 11 Mathematics — Trigonometry & Geometry (Full Chapter & Past Papers)',
+  courseName: 'G.C.E. O/L Sri Lanka — Target A+ Grade',
+  dateText: 'Monday, May 11',
+  timeText: '15:30 PM',
+  watchingCount: '+98',
+  bannerUrl: '/images/math.jpeg',
+  avatars: ['/images/avatars/avatar.jpg', '/images/avatars/avatar2.jpg', '/images/avatars/avatar3.jpg'],
+},
   {
     id: 'session-2',
     statusBadge: 'Upcoming',
@@ -45,7 +45,7 @@ const DEFAULT_SESSIONS: LiveSessionItem[] = [
     timeText: '17:00 Pm',
     watchingCount: '+64',
     bannerUrl: '/avatar.jpg',
-    avatars: ['/avatar.jpg', '/avatar.jpg', '/avatar.jpg'],
+    avatars: ['/images/avatars/avatar.jpg', '/images/avatars/avatar2.jpg', '/images/avatars/avatar3.jpg'],
   },
   {
     id: 'session-3',
@@ -57,7 +57,7 @@ const DEFAULT_SESSIONS: LiveSessionItem[] = [
     timeText: '16:00 Pm',
     watchingCount: '+41',
     bannerUrl: '/avatar.jpg',
-    avatars: ['/avatar.jpg', '/avatar.jpg', '/avatar.jpg'],
+    avatars: ['/images/avatars/avatar2.jpg', '/images/avatars/avatar.jpg', '/images/avatars/avatar3.jpg'],
   },
 ]
 
