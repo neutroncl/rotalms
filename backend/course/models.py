@@ -72,7 +72,6 @@ class Course(models.Model):
     is_project_based = models.BooleanField(default=False)
     has_certificate = models.BooleanField(default=True)
     subtitle_available = models.BooleanField(default=False)
-    figma_focused = models.BooleanField(default=False)
 
     def __str__(self):
         return self.title

@@ -6,29 +6,36 @@ User = get_user_model()
 
 
 class UserProfileUpdateSerializer(serializers.ModelSerializer):
-    """
-    Validates first and last name updates.
-    Both fields are required for the profile to be considered complete.
-    """
-    first_name = serializers.CharField(required=True, min_length=2, max_length=150)
-    last_name = serializers.CharField(required=True, min_length=2, max_length=150)
+    first_name = serializers.CharField(required=False, min_length=2, max_length=150)
+    last_name = serializers.CharField(required=False, min_length=2, max_length=150)
+    avatar = serializers.ImageField(required=False, allow_null=True)
 
     class Meta:
         model = User
-        fields = ['first_name', 'last_name']
+        fields = ['first_name', 'last_name', 'avatar']
 
 
 class UserProfileResponseSerializer(serializers.ModelSerializer):
     """
     Formats the response, including a freshly minted token pair.
     """
+    avatar = serializers.ImageField(read_only=True)
     refresh = serializers.CharField(read_only=True)
     access = serializers.CharField(read_only=True)
     profile_complete = serializers.BooleanField(read_only=True)
 
     class Meta:
         model = User
-        fields = ['id', 'email', 'first_name', 'last_name', 'profile_complete', 'refresh', 'access']
+        fields = [
+            'id',
+            'email',
+            'first_name',
+            'last_name',
+            'avatar',
+            'profile_complete',
+            'refresh',
+            'access',
+        ]
 
     def to_representation(self, instance):
         data = super().to_representation(instance)

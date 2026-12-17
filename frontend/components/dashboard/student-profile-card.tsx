@@ -27,7 +27,6 @@ const CONFETTI_PIECES = [
   { x: 28, y: 60, w: 7, h: 10, rot: 15, color: '#0A84FF' },
   { x: 22, y: 74, w: 9, h: 7, rot: -26, color: '#FF4F8B' },
   { x: 27, y: 78, w: 8, h: 9, rot: 22, color: '#0A84FF' },
-
   // Top-center cluster
   { x: 43, y: 10, w: 7, h: 11, rot: -16, color: '#0A84FF' },
   { x: 48, y: 12, w: 8, h: 8, rot: 32, color: '#FF4F8B' },
@@ -38,7 +37,6 @@ const CONFETTI_PIECES = [
   { x: 36, y: 26, w: 8, h: 6, rot: -28, color: '#FFCC00' },
   { x: 76, y: 26, w: 8, h: 9, rot: 19, color: '#FF3B30' },
   { x: 84, y: 23, w: 7, h: 8, rot: -12, color: '#AF52DE' },
-
   // Top-right cluster
   { x: 92, y: 29, w: 8, h: 10, rot: 24, color: '#34C759' },
   { x: 114, y: 31, w: 8, h: 10, rot: -20, color: '#FF3B30' },
@@ -57,7 +55,7 @@ export default function StudentProfileCard({
   roleLabel = 'Student',
   fullName = 'Mohammad Hossein Valizadeh',
   bio = 'UI/UX Designer focused on crafting intuitive digital experiences. I bridge the gap between user needs and business goals through research-driven design and functional prototyping. Dedicated to continuous learning and building products that matter',
-  avatarUrl = '/avatar.jpg',
+  avatarUrl,
   progressPercent = 76,
   enrolledCount = 6,
   completedCount = 35,
@@ -66,7 +64,11 @@ export default function StudentProfileCard({
   onEditClick,
   onEditRoleClick,
 }: StudentProfileCardProps) {
-  const [imgSrc, setImgSrc] = useState(avatarUrl || '/avatar.jpg')
+
+  // Smart fallback: Generates an avatar with the user's initials if no S3 URL is provided or if it fails
+  const fallbackAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(fullName)}&background=FF4D5E&color=fff&size=256`
+
+  const [imgSrc, setImgSrc] = useState(avatarUrl || fallbackAvatar)
 
   const clampedProgress = Math.max(0, Math.min(100, progressPercent))
   const ringSize = 158
@@ -77,10 +79,8 @@ export default function StudentProfileCard({
 
   // Split name nicely across two lines if it has multiple words
   const nameParts = fullName.trim().split(/\s+/)
-  const firstLineName =
-    nameParts.length > 2 ? nameParts.slice(0, 2).join(' ') : fullName
-  const secondLineName =
-    nameParts.length > 2 ? nameParts.slice(2).join(' ') : ''
+  const firstLineName = nameParts.length > 2 ? nameParts.slice(0, 2).join(' ') : fullName
+  const secondLineName = nameParts.length > 2 ? nameParts.slice(2).join(' ') : ''
 
   return (
     <section className='relative bg-white dark:bg-[#0A0A0A] rounded-[32px] p-5 sm:p-6 border border-[#EFEFEF] dark:border-white/[0.04] overflow-hidden flex flex-col justify-between gap-6 h-full'>
@@ -172,12 +172,11 @@ export default function StudentProfileCard({
               strokeDasharray={`${dashLength} ${circumference}`}
             />
           </svg>
-
           <div className='size-[132px] rounded-full overflow-hidden bg-[#1A1A1A] ring-2 ring-white dark:ring-[#0A0A0A]'>
             <img
               src={imgSrc}
               alt={fullName}
-              onError={() => setImgSrc('/avatar.jpg')}
+              onError={() => setImgSrc(fallbackAvatar)} // Gracefully falls back if S3 image fails to load
               className='w-full h-full object-cover'
             />
           </div>
@@ -200,7 +199,6 @@ export default function StudentProfileCard({
               </button>
             ) : null}
           </div>
-
           <h1 className='mt-2 text-2xl sm:text-[32px] font-normal text-[#111111] dark:text-white leading-[1.18] tracking-[-0.02em]'>
             {secondLineName ? (
               <>
@@ -211,7 +209,6 @@ export default function StudentProfileCard({
               fullName
             )}
           </h1>
-
           <p className='mt-4 text-xs sm:text-[13.5px] font-light text-[#6E6E73] dark:text-[#8E8E93] leading-[1.55]'>
             {bio}
           </p>

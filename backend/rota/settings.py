@@ -216,35 +216,57 @@ MEDIA_ROOT = BASE_DIR / "media"
 # ============================
 # STORAGE BACKENDS
 # ============================
+import os
+
 USE_S3 = os.getenv("USE_S3", "").lower() == "true"
 
 if USE_S3:
+    # 1. Basic Credentials (django-storages maps these correctly to boto3)
     AWS_S3_ENDPOINT_URL = os.getenv("AWS_S3_ENDPOINT_URL")
-    AWS_S3_ACCESS_KEY_ID = os.getenv("AWS_S3_ACCESS_KEY_ID")
-    AWS_S3_SECRET_ACCESS_KEY = os.getenv("AWS_S3_SECRET_ACCESS_KEY")
+    AWS_ACCESS_KEY_ID = os.getenv("AWS_S3_ACCESS_KEY_ID")
+    AWS_SECRET_ACCESS_KEY = os.getenv("AWS_S3_SECRET_ACCESS_KEY")
     AWS_STORAGE_BUCKET_NAME = os.getenv("AWS_STORAGE_BUCKET_NAME")
+
+    # 2. CRITICAL FOR MINIO: Forces URL format to http://IP:9000/rota/file.jpg
+    AWS_S3_ADDRESSING_STYLE = "path"
+
+    # 3. Disable SSL verification since we are using http:// locally
+    AWS_S3_VERIFY = False
 
     AWS_QUERYSTRING_AUTH = False
     AWS_S3_OBJECT_PARAMETERS = {
         "CacheControl": "max-age=86400",
     }
 
+    # 4. Safe MEDIA_URL generation (handles both local http and production https)
     AWS_S3_CUSTOM_DOMAIN = os.getenv("AWS_S3_CUSTOM_DOMAIN")
-    MEDIA_URL = f"https://{AWS_S3_CUSTOM_DOMAIN}/"
 
+    if AWS_S3_CUSTOM_DOMAIN:
+        # Use https only if the endpoint URL explicitly contains it (for Production)
+        protocol = "https" if "https" in str(AWS_S3_ENDPOINT_URL) else "http"
+        MEDIA_URL = f"{protocol}://{AWS_S3_CUSTOM_DOMAIN}/"
+    else:
+        # Fallback for local MinIO: http://192.168.70.24:9000/rota/
+        MEDIA_URL = f"{AWS_S3_ENDPOINT_URL}/{AWS_STORAGE_BUCKET_NAME}/"
+
+    # 5. Storage Backends
     STORAGES = {
         "default": {
             "BACKEND": "storages.backends.s3boto3.S3Boto3Storage",
         },
         "staticfiles": {
+            # Note: If you want static files on S3 too, change this to S3Boto3Storage
             "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
         },
     }
+
+    # Whitenoise settings (Development mode)
     WHITENOISE_DISABLE_COMPRESSION = True
+    # Note: WHITENOISE_USE_FINDERS and AUTOREFRESH were deprecated in Whitenoise 6.0+.
+    # If you get warnings, you can safely remove those two lines.
     WHITENOISE_USE_FINDERS = True
     WHITENOISE_AUTOREFRESH = True
     WHITENOISE_MAX_AGE = 0
-
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 

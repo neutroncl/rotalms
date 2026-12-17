@@ -34,16 +34,15 @@ paths:
       - Profile
       requestBody:
         content:
-          application/json:
+          multipart/form-data:
             schema:
               $ref: '#/components/schemas/UserProfileUpdate'
           application/x-www-form-urlencoded:
             schema:
               $ref: '#/components/schemas/UserProfileUpdate'
-          multipart/form-data:
+          application/json:
             schema:
               $ref: '#/components/schemas/UserProfileUpdate'
-        required: true
       security:
       - jwtAuth: []
       responses:
@@ -55,21 +54,21 @@ paths:
           description: ''
     patch:
       operationId: v1_auth_me_partial_update
-      description: Submit first_name and last_name to complete onboarding. Returns
-        a fresh JWT pair with updated claims.
+      description: Submit first_name, last_name, and/or avatar. Returns a fresh JWT
+        pair with updated claims.
       summary: Update Profile Partial (Complete Onboarding)
       tags:
       - Auth
       - Profile
       requestBody:
         content:
-          application/json:
+          multipart/form-data:
             schema:
               $ref: '#/components/schemas/PatchedUserProfileUpdate'
           application/x-www-form-urlencoded:
             schema:
               $ref: '#/components/schemas/PatchedUserProfileUpdate'
-          multipart/form-data:
+          application/json:
             schema:
               $ref: '#/components/schemas/PatchedUserProfileUpdate'
       security:
@@ -1918,9 +1917,6 @@ components:
           readOnly: true
     PatchedUserProfileUpdate:
       type: object
-      description: |-
-        Validates first and last name updates.
-        Both fields are required for the profile to be considered complete.
       properties:
         first_name:
           type: string
@@ -1930,6 +1926,10 @@ components:
           type: string
           maxLength: 150
           minLength: 2
+        avatar:
+          type: string
+          format: uri
+          nullable: true
     PriorityEnum:
       enum:
       - low
@@ -2175,6 +2175,10 @@ components:
         last_name:
           type: string
           maxLength: 150
+        avatar:
+          type: string
+          format: uri
+          readOnly: true
         profile_complete:
           type: boolean
           readOnly: true
@@ -2186,15 +2190,13 @@ components:
           readOnly: true
       required:
       - access
+      - avatar
       - email
       - id
       - profile_complete
       - refresh
     UserProfileUpdate:
       type: object
-      description: |-
-        Validates first and last name updates.
-        Both fields are required for the profile to be considered complete.
       properties:
         first_name:
           type: string
@@ -2204,9 +2206,10 @@ components:
           type: string
           maxLength: 150
           minLength: 2
-      required:
-      - first_name
-      - last_name
+        avatar:
+          type: string
+          format: uri
+          nullable: true
   securitySchemes:
     jwtAuth:
       type: http
