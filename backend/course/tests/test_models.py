@@ -5,7 +5,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from PIL import Image
 
-from course.models import Category, Course, CourseItem
+from course.models import Category, Course, CourseItem, Module
 
 
 def generate_dummy_image(name="test_image.jpg"):
@@ -84,8 +84,13 @@ class CourseItemModelTests(TestCase):
         )
 
     def test_generic_foreign_key_links_to_content_object(self):
-        item = CourseItem.objects.create(
+        module = Module.objects.create(
             course=self.course,
+            title="Module 1",
+            order=1,
+        )
+        item = CourseItem.objects.create(
+            module=module,
             title="Lesson 1",
             content_object=self.category,
             order=1,
