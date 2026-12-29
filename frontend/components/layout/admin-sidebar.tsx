@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { useTheme } from 'next-themes'
 import { ArrowRight, ChevronRight, LogIn, Moon, X } from 'lucide-react'
 
@@ -14,16 +15,15 @@ export interface AdminNavItem {
 }
 
 export const DEFAULT_ADMIN_NAV_ITEMS: AdminNavItem[] = [
-  { id: 'dashboard', label: 'Dashboard' },
+  { id: 'dashboard', label: 'Dashboard', href: '/admin' },
   { id: 'user-management', label: 'User Management' },
-  { id: 'rota-vault', label: 'Rota Vault' },
   { id: 'activity-tracker', label: 'Activity Tracker' },
-  { id: 'payments', label: 'Payments' },
-  { id: 'support', label: 'Support' },
-  { id: 'transactions', label: 'Transactions' },
+  { id: 'payments', label: 'Payments', href: '/admin/payments' },
+  { id: 'support', label: 'Support', href: '/admin/support' },
+  { id: 'transactions', label: 'Transactions', href: '/payments/history' },
   { id: 'asset-library', label: 'Asset Library' },
   { id: 'live-stream', label: 'Live stream' },
-  { id: 'announcement', label: 'Announcement' },
+  { id: 'announcement', label: 'Announcement', href: '/admin/announcements' },
 ]
 
 export interface AdminSidebarProps {
@@ -175,14 +175,14 @@ export default function AdminSidebar({
               }
 
               return item.href ? (
-                <a
+                <Link
                   key={item.id}
                   href={item.href}
                   onClick={handleClick}
                   className={itemClassName}
                 >
                   {content}
-                </a>
+                </Link>
               ) : (
                 <button
                   key={item.id}
