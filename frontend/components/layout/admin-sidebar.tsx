@@ -112,6 +112,22 @@ export default function AdminSidebar({
     onToggleDarkMode?.(next)
   }
 
+  const handleLogout = async () => {
+    if (onLogoutClick) {
+      onLogoutClick()
+      onClose()
+      return
+    }
+    try {
+      await fetch('/api/auth/logout/', {
+        method: 'POST',
+        credentials: 'same-origin',
+      })
+    } finally {
+      window.location.replace('/login')
+    }
+  }
+
   return (
     <div
       role='dialog'
@@ -264,10 +280,7 @@ export default function AdminSidebar({
 
           <button
             type='button'
-            onClick={() => {
-              onLogoutClick?.()
-              onClose()
-            }}
+            onClick={() => void handleLogout()}
             className='flex h-6 w-full cursor-pointer items-center gap-2 text-left'
           >
             <LogIn className='size-5 shrink-0 stroke-[1.2]' />

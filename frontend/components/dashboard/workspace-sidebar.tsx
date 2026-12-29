@@ -1,6 +1,8 @@
 'use client'
 
 import { useEffect, useState, useSyncExternalStore, type CSSProperties } from 'react'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import {
   X,
   ArrowRight,
@@ -42,11 +44,13 @@ const DEFAULT_NAV_ITEMS: WorkspaceNavItem[] = [
   {
     id: 'dashboard',
     label: 'Dashboard',
+    href: '/',
     description: 'This section will not be displayed publicly on the profile.',
   },
   {
     id: 'my-courses',
     label: 'My Courses',
+    href: '/courses/uiux-product-design?view=enrolled',
     description: 'This section will not be displayed publicly on the profile.',
   },
   {
@@ -55,9 +59,22 @@ const DEFAULT_NAV_ITEMS: WorkspaceNavItem[] = [
     description: 'This section will not be displayed publicly on the profile.',
   },
   {
+    id: 'cart',
+    label: 'Cart',
+    href: '/cart',
+    description: 'Review your cart and complete checkout.',
+  },
+  {
     id: 'resume-learning',
     label: 'Resume Learning',
+    href: '/courses/uiux-product-design?view=enrolled',
     description: 'This section will not be displayed publicly on the profile.',
+  },
+  {
+    id: 'quiz-review',
+    label: 'Quiz Review',
+    href: '/quiz/review',
+    description: 'Review your quiz answers and performance.',
   },
   {
     id: 'certificates',
@@ -67,6 +84,7 @@ const DEFAULT_NAV_ITEMS: WorkspaceNavItem[] = [
   {
     id: 'support',
     label: 'Support',
+    href: '/support',
     description: 'This section will not be displayed publicly on the profile.',
   },
 ]
@@ -101,6 +119,7 @@ export default function WorkspaceSidebar({
   onInvoicesClick,
   onLogoutClick,
 }: WorkspaceSidebarProps) {
+  const router = useRouter()
   const resolvedLogoBase = logoUrl || DEFAULT_LOGO_SRC
   const resolvedAvatarBase = avatarUrl || DEFAULT_AVATAR_SRC
 
@@ -161,6 +180,31 @@ export default function WorkspaceSidebar({
   }
 
   const items = navItems.length > 0 ? navItems : DEFAULT_NAV_ITEMS
+
+  const handleInvoicesClick = () => {
+    if (onInvoicesClick) {
+      onInvoicesClick()
+    } else {
+      router.push('/payments/history')
+    }
+    onClose()
+  }
+
+  const handleLogout = async () => {
+    if (onLogoutClick) {
+      onLogoutClick()
+      onClose()
+      return
+    }
+    try {
+      await fetch('/api/auth/logout/', {
+        method: 'POST',
+        credentials: 'same-origin',
+      })
+    } finally {
+      window.location.replace('/login')
+    }
+  }
 
   return (
     <div
@@ -238,30 +282,50 @@ export default function WorkspaceSidebar({
 
           {/* 2-Column Workspace Cards Grid */}
           <div className='grid grid-cols-2 gap-3.5'>
-            {items.map((item) => (
-              <button
-                key={item.id}
-                type='button'
-                onClick={() => {
-                  item.onClick?.()
-                  onClose()
-                }}
-                className='text-left rounded-[22px] bg-[#FAFAFA] dark:bg-[#111111] hover:bg-[#F4F4F5] dark:hover:bg-[#161616] border border-[#F0F0F0] dark:border-white/[0.04] p-4 sm:p-5 min-h-[116px] flex flex-col justify-between gap-3 transition cursor-pointer group'
-              >
-                <div className='flex items-center justify-between gap-2 w-full'>
-                  <span className='text-sm sm:text-[15px] font-normal text-[#1e1e1e] dark:text-[#E0E0E0] leading-snug'>
-                    {item.label}
-                  </span>
-                  <ArrowRight className='size-4 stroke-[1.6] text-[#1e1e1e] dark:text-[#E0E0E0]/85 group-hover:translate-x-0.5 transition-transform shrink-0' />
-                </div>
+            {items.map((item) => {
+              const itemClassName =
+                'text-left rounded-[22px] bg-[#FAFAFA] dark:bg-[#111111] hover:bg-[#F4F4F5] dark:hover:bg-[#161616] border border-[#F0F0F0] dark:border-white/[0.04] p-4 sm:p-5 min-h-[116px] flex flex-col justify-between gap-3 transition cursor-pointer group'
+              const content = (
+                <>
+                  <div className='flex items-center justify-between gap-2 w-full'>
+                    <span className='text-sm sm:text-[15px] font-normal text-[#1e1e1e] dark:text-[#E0E0E0] leading-snug'>
+                      {item.label}
+                    </span>
+                    <ArrowRight className='size-4 stroke-[1.6] text-[#1e1e1e] dark:text-[#E0E0E0]/85 group-hover:translate-x-0.5 transition-transform shrink-0' />
+                  </div>
 
-                {item.description ? (
-                  <p className='text-[11px] font-light text-[#1e1e1e]/70 dark:text-[#E0E0E0]/65 leading-[1.45] line-clamp-2'>
-                    {item.description}
-                  </p>
-                ) : null}
-              </button>
-            ))}
+                  {item.description ? (
+                    <p className='text-[11px] font-light text-[#1e1e1e]/70 dark:text-[#E0E0E0]/65 leading-[1.45] line-clamp-2'>
+                      {item.description}
+                    </p>
+                  ) : null}
+                </>
+              )
+              const handleClick = () => {
+                item.onClick?.()
+                onClose()
+              }
+
+              return item.href ? (
+                <Link
+                  key={item.id}
+                  href={item.href}
+                  onClick={handleClick}
+                  className={itemClassName}
+                >
+                  {content}
+                </Link>
+              ) : (
+                <button
+                  key={item.id}
+                  type='button'
+                  onClick={handleClick}
+                  className={itemClassName}
+                >
+                  {content}
+                </button>
+              )
+            })}
           </div>
         </div>
 
@@ -296,10 +360,7 @@ export default function WorkspaceSidebar({
           {/* Invoices Row */}
           <button
             type='button'
-            onClick={() => {
-              onInvoicesClick?.()
-              onClose()
-            }}
+            onClick={handleInvoicesClick}
             className='w-full h-12 px-3.5 rounded-2xl hover:bg-[#F7F7F7] dark:hover:bg-white/[0.04] flex items-center justify-between gap-3 text-left transition cursor-pointer'
           >
             <div className='flex items-center gap-3 min-w-0'>
@@ -344,10 +405,7 @@ export default function WorkspaceSidebar({
           {/* Log Out Row */}
           <button
             type='button'
-            onClick={() => {
-              onLogoutClick?.()
-              onClose()
-            }}
+            onClick={() => void handleLogout()}
             className='w-full h-12 px-3.5 rounded-2xl hover:bg-[#F7F7F7] dark:hover:bg-white/[0.04] flex items-center justify-between gap-3 text-left transition cursor-pointer'
           >
             <div className='flex items-center gap-3 min-w-0'>

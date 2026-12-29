@@ -1,7 +1,7 @@
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 
-import TopBar from "@/components/shared/top-bar"
+import ProtectedShell from '@/components/layout/protected-shell'
 import { SESSION_COOKIES } from '@/lib/server/backend'
 
 
@@ -13,15 +13,7 @@ const ProtectedLayout = async ({ children }: { children: React.ReactNode }) => {
   )
   if (!hasSession) redirect('/login')
 
-  return (
-    <div className='min-h-screen h-full w-full p-8x bg-muted flex flex-col gap-4'>
-      <TopBar />
-      <div className='bg-card rounded-4xl h-full w-full p-6'>
-        {children}
-      </div>
-
-    </div>
-  )
+  return <ProtectedShell>{children}</ProtectedShell>
 }
 
 export default ProtectedLayout
