@@ -69,7 +69,10 @@ export async function proxyBackendRequest(
   ) {
     return NextResponse.json({ detail: 'Not found.' }, { status: 404 })
   }
-  const pathWithQuery = `${pathOnly}${request.nextUrl.search}`
+  // Next strips the trailing slash from route params, but Django requires it
+  // (APPEND_SLASH raises on POST/PUT/PATCH bodies without the slash).
+  const normalizedPath = pathOnly.endsWith('/') ? pathOnly : `${pathOnly}/`
+  const pathWithQuery = `${normalizedPath}${request.nextUrl.search}`
 
   const hasBody = !['GET', 'HEAD'].includes(request.method)
   const body = hasBody ? await request.arrayBuffer() : undefined
