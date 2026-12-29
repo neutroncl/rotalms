@@ -24,6 +24,14 @@ export const DEFAULT_ADMIN_NAV_ITEMS: AdminNavItem[] = [
   { id: 'asset-library', label: 'Asset Library' },
   { id: 'live-stream', label: 'Live stream' },
   { id: 'announcement', label: 'Announcement', href: '/admin/announcements' },
+  { id: 'cart', label: 'Cart', href: '/cart' },
+  {
+    id: 'course',
+    label: 'Course',
+    href: '/courses/uiux-product-design',
+  },
+  { id: 'checkout', label: 'Checkout', href: '/checkout/verified' },
+  { id: 'quiz-review', label: 'Quiz Review', href: '/quiz/review' },
 ]
 
 export interface AdminSidebarProps {
