@@ -1,0 +1,9 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Search">
+<rect width="48" height="48" rx="24" fill="white"/>
+<g id="Notifications Icon">
+<path id="Vector" d="M22.8667 30C22.9783 30.203 23.1423 30.3722 23.3417 30.4901C23.5411 30.608 23.7684 30.6702 24 30.6702C24.2316 30.6702 24.459 30.608 24.6584 30.4901C24.8577 30.3722 25.0218 30.203 25.1334 30M20 21.3333C20 20.2725 20.4214 19.2551 21.1716 18.5049C21.9217 17.7548 22.9391 17.3333 24 17.3333C25.0609 17.3333 26.0783 17.7548 26.8284 18.5049C27.5786 19.2551 28 20.2725 28 21.3333C28 26 30 27.3333 30 27.3333H18C18 27.3333 20 26 20 21.3333Z" stroke-linecap="round" stroke-linejoin="round" stroke="#1F1F1F"/>
+</g>
+<circle id="Ellipse 1" cx="27.5" cy="19.5" r="4.25" fill="#EC2D30" stroke-width="1.5" stroke="white"/>
+</g>
+</svg>

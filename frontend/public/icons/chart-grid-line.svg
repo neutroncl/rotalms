@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="31" height="1" viewBox="0 0 31 1" fill="none" xmlns="http://www.w3.org/2000/svg">
+<line id="Line 8" y1="0.5" x2="31" y2="0.5" stroke="url(#paint0_linear_0_83)"/>
+<defs>
+<linearGradient id="paint0_linear_0_83" x1="7.78782e-09" y1="1.50001" x2="31" y2="1.50001" gradientUnits="userSpaceOnUse">
+<stop stop-color="#EFEFEF" stop-opacity="0"/>
+<stop offset="0.500956" stop-color="#EFEFEF"/>
+<stop offset="1" stop-color="#EFEFEF" stop-opacity="0"/>
+</linearGradient>
+</defs>
+</svg>
