@@ -31,6 +31,7 @@ export const DEFAULT_ADMIN_NAV_ITEMS: AdminNavItem[] = [
     href: '/courses/uiux-product-design',
   },
   { id: 'checkout', label: 'Checkout', href: '/checkout/verified' },
+  { id: 'quiz', label: 'Quiz', href: '/quiz' },
   { id: 'quiz-review', label: 'Quiz Review', href: '/quiz/review' },
 ]
 

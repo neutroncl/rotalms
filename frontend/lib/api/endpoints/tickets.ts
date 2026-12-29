@@ -1,4 +1,4 @@
-const TICKET_ROUTE_PREFIX = '/ticket'
+const TICKET_ROUTE_PREFIX = '/v1/ticket'
 
 export const TICKET_ENDPOINTS = {
 
@@ -17,5 +17,17 @@ export const TICKET_ENDPOINTS = {
     },
 
     CREATE_TICKET: { method: 'POST', path: `${TICKET_ROUTE_PREFIX}/create/`, requiresAuth: true },
+
+    UPDATE_TICKET_FULL: {
+        method: 'PUT',
+        path: (params: { ticket_id: string }) => `${TICKET_ROUTE_PREFIX}/${params.ticket_id}/`,
+        requiresAuth: true,
+    },
+
+    UPDATE_TICKET_PARTIAL: {
+        method: 'PATCH',
+        path: (params: { ticket_id: string }) => `${TICKET_ROUTE_PREFIX}/${params.ticket_id}/`,
+        requiresAuth: true,
+    },
 
 } as const

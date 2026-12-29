@@ -5,11 +5,11 @@ import { ArrowRight } from 'lucide-react'
 export interface RelatedCourse {
   id: string
   title: string
-  description: string
+  description?: string
   price: string
-  oldPrice: string
-  discount: string
-  students: string
+  oldPrice?: string
+  discount?: string
+  students?: string
   image: string
 }
 
@@ -83,9 +83,11 @@ export default function RelatedCoursesSection({
                 <h3 className='text-2xl leading-[28.8px] font-normal text-black dark:text-white'>
                   {course.title}
                 </h3>
-                <p className='text-xs leading-4 text-[#757575]'>
-                  {course.description}
-                </p>
+                {course.description ? (
+                  <p className='text-xs leading-4 text-[#757575]'>
+                    {course.description}
+                  </p>
+                ) : null}
               </div>
 
               <div className='flex flex-wrap items-center justify-between gap-1'>
@@ -93,35 +95,41 @@ export default function RelatedCoursesSection({
                   <span className='font-numeric text-2xl leading-[23.2px] tracking-[-0.72px] text-[#1E1E1E] dark:text-white'>
                     {course.price}
                   </span>
-                  <span className='font-numeric text-xs leading-[11.6px] tracking-[-0.36px] text-[#1E1E1E] opacity-50 dark:text-white'>
-                    {course.oldPrice}
-                  </span>
-                  <span className='inline-flex h-4 items-center rounded-[10px] border border-white bg-[#F65355] px-1.5 pb-0.5 text-[10px] leading-[15px] font-bold text-white'>
-                    {course.discount}
-                  </span>
+                  {course.oldPrice ? (
+                    <span className='font-numeric text-xs leading-[11.6px] tracking-[-0.36px] text-[#1E1E1E] opacity-50 dark:text-white'>
+                      {course.oldPrice}
+                    </span>
+                  ) : null}
+                  {course.discount ? (
+                    <span className='inline-flex h-4 items-center rounded-[10px] border border-white bg-[#F65355] px-1.5 pb-0.5 text-[10px] leading-[15px] font-bold text-white'>
+                      {course.discount}
+                    </span>
+                  ) : null}
                 </div>
 
-                <div className='flex items-center gap-2'>
-                  <div className='flex items-center'>
-                    {FEEDBACK_AVATARS.map((avatar, index) => (
-                      <img
-                        key={avatar}
-                        src={avatar}
-                        alt=''
-                        width={24}
-                        height={24}
-                        className='size-6 rounded-full border border-white object-cover'
-                        style={{ marginLeft: index === 0 ? 0 : -6 }}
-                      />
-                    ))}
-                    <span className='inline-flex h-6 min-w-10 items-center justify-center rounded-[15px] border border-white bg-[#F5F5F5] px-1.5 text-[10px] leading-[15px] font-bold text-[#3E3E3E]'>
-                      {course.students}
+                {course.students ? (
+                  <div className='flex items-center gap-2'>
+                    <div className='flex items-center'>
+                      {FEEDBACK_AVATARS.map((avatar, index) => (
+                        <img
+                          key={avatar}
+                          src={avatar}
+                          alt=''
+                          width={24}
+                          height={24}
+                          className='size-6 rounded-full border border-white object-cover'
+                          style={{ marginLeft: index === 0 ? 0 : -6 }}
+                        />
+                      ))}
+                      <span className='inline-flex h-6 min-w-10 items-center justify-center rounded-[15px] border border-white bg-[#F5F5F5] px-1.5 text-[10px] leading-[15px] font-bold text-[#3E3E3E]'>
+                        {course.students}
+                      </span>
+                    </div>
+                    <span className='text-xs leading-4 font-medium text-[#1E1E1E] dark:text-white'>
+                      Students
                     </span>
                   </div>
-                  <span className='text-xs leading-4 font-medium text-[#1E1E1E] dark:text-white'>
-                    Students
-                  </span>
-                </div>
+                ) : null}
               </div>
 
               <button

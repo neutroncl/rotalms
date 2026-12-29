@@ -1,4 +1,4 @@
-const CERTIFICATE_ROUTE_PREFIX = '/certificate'
+const CERTIFICATE_ROUTE_PREFIX = '/v1/certificate'
 
 export const CERTIFICATE_ENDPOINTS = {
 

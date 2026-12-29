@@ -58,7 +58,7 @@ interface CreateTicketDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   courses?: { id: string; name: string }[]
-  onSubmit?: (values: CreateTicketFormValues) => void
+  onSubmit?: (values: CreateTicketFormValues) => void | Promise<void>
 }
 
 const CreateTicketDialog = ({
@@ -68,6 +68,8 @@ const CreateTicketDialog = ({
   onSubmit,
 }: CreateTicketDialogProps) => {
   const fileInputRef = React.useRef<HTMLInputElement>(null)
+  const [isSubmitting, setIsSubmitting] = React.useState(false)
+  const [submitError, setSubmitError] = React.useState<string | null>(null)
 
   const { register, control, handleSubmit, reset, formState: { errors } } =
     useForm<CreateTicketFormValues>({
@@ -75,17 +77,33 @@ const CreateTicketDialog = ({
       defaultValues: { priority: "low", category: "", relatedCourseId: "" },
     })
 
-  const handleFormSubmit = (values: CreateTicketFormValues) => {
-    onSubmit?.(values)
-    reset()
-    onOpenChange(false)
+  const handleFormSubmit = async (values: CreateTicketFormValues) => {
+    if (isSubmitting) return
+    setIsSubmitting(true)
+    setSubmitError(null)
+    try {
+      await onSubmit?.(values)
+      reset()
+      onOpenChange(false)
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error && err.message
+          ? err.message
+          : "Unable to create the ticket right now."
+      )
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
     <Dialog
       open={open}
       onOpenChange={(nextOpen) => {
-        if (!nextOpen) reset()
+        if (!nextOpen) {
+          reset()
+          setSubmitError(null)
+        }
         onOpenChange(nextOpen)
       }}
     >
@@ -234,8 +252,18 @@ const CreateTicketDialog = ({
             />
           </FormField>
 
-          <Button type="submit" className="col-span-2 w-full rounded-full p-4">
-            Submit Ticket
+          {submitError ? (
+            <p role="alert" className="col-span-2 text-sm text-destructive">
+              {submitError}
+            </p>
+          ) : null}
+
+          <Button
+            type="submit"
+            disabled={isSubmitting}
+            className="col-span-2 w-full rounded-full p-4"
+          >
+            {isSubmitting ? "Submitting..." : "Submit Ticket"}
             <ArrowRight />
           </Button>
         </form>

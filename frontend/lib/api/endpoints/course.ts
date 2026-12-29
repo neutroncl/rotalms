@@ -1,4 +1,4 @@
-const COURSE_ROUTE_PREFIX = '/course'
+const COURSE_ROUTE_PREFIX = '/v1/course'
 
 export const COURSE_ENDPOINTS = {
 

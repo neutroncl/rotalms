@@ -1,6 +1,7 @@
 'use client'
 
 import { Fragment, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import {
   ArrowRight,
   ArrowUpRight,
@@ -34,7 +35,9 @@ import AdminSidebar, {
 } from '@/components/layout/admin-sidebar'
 import WorkspaceHeader from '@/components/layout/workspace-header'
 
-import RelatedCoursesSection from './related-courses-section'
+import RelatedCoursesSection, {
+  type RelatedCourse,
+} from './related-courses-section'
 
 export type CourseDetailVariant = 'preview' | 'enrolled'
 
@@ -345,6 +348,8 @@ export interface CourseDetailProps {
   rating?: string
   reviews?: string
   modules?: CourseModule[]
+  /** Courses shown in the "You might also like" section. */
+  relatedCourses?: RelatedCourse[]
   /** Show the "You might also like" section below the course content. */
   showRelated?: boolean
   defaultSidebarOpen?: boolean
@@ -388,6 +393,7 @@ export default function CourseDetail({
   rating = '4.8',
   reviews = 'from 98,840 reviews of courses',
   modules,
+  relatedCourses,
   showRelated = false,
   defaultSidebarOpen = false,
   onSidebarOpenChange,
@@ -405,6 +411,7 @@ export default function CourseDetail({
   onResumeWatchingClick,
   onLogoutClick,
 }: CourseDetailProps) {
+  const router = useRouter()
   const [sidebarOpen, setSidebarOpen] = useState(defaultSidebarOpen)
   const [searchQuery, setSearchQuery] = useState('')
 
@@ -660,7 +667,17 @@ export default function CourseDetail({
           </div>
         </div>
 
-        {showRelated && <RelatedCoursesSection />}
+        {showRelated && (
+          <RelatedCoursesSection
+            courses={relatedCourses}
+            onCourseClick={(course) =>
+              router.push(`/courses/${encodeURIComponent(course.id)}`)
+            }
+            onEnrollClick={(course) =>
+              router.push(`/courses/${encodeURIComponent(course.id)}`)
+            }
+          />
+        )}
       </div>
 
       <AdminSidebar

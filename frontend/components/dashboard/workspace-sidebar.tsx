@@ -71,6 +71,12 @@ const DEFAULT_NAV_ITEMS: WorkspaceNavItem[] = [
     description: 'This section will not be displayed publicly on the profile.',
   },
   {
+    id: 'quiz',
+    label: 'Quiz',
+    href: '/quiz',
+    description: 'Take a quiz and test your knowledge.',
+  },
+  {
     id: 'quiz-review',
     label: 'Quiz Review',
     href: '/quiz/review',

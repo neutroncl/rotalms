@@ -4,6 +4,10 @@ import { cn } from '@/lib/utils'
 export interface AdminKpiRowProps {
   /** Zero-data variant of the dashboard (Figma 65:21353). */
   zero?: boolean
+  /** Live count from `GET /v1/course/list/` (falls back to the Figma demo value). */
+  activeCoursesCount?: number
+  /** Live count of non-closed tickets from `GET /v1/ticket/`. */
+  openTicketsCount?: number
   onManageCoursesClick?: () => void
   onViewAllTicketsClick?: () => void
 }
@@ -281,6 +285,8 @@ function TotalRevenueCard({ zero }: { zero: boolean }) {
 
 export default function AdminKpiRow({
   zero = false,
+  activeCoursesCount,
+  openTicketsCount,
   onManageCoursesClick,
   onViewAllTicketsClick,
 }: AdminKpiRowProps) {
@@ -308,7 +314,13 @@ export default function AdminKpiRow({
         />
         <ActionStatCard
           label='Active courses'
-          value={zero ? '0' : '185'}
+          value={
+            zero
+              ? '0'
+              : activeCoursesCount !== undefined
+                ? String(activeCoursesCount)
+                : '185'
+          }
           tag='6 new'
           actionLabel='Manage'
           onAction={onManageCoursesClick}
@@ -316,7 +328,13 @@ export default function AdminKpiRow({
         />
         <ActionStatCard
           label='Open tickets'
-          value={zero ? '0' : '554'}
+          value={
+            zero
+              ? '0'
+              : openTicketsCount !== undefined
+                ? String(openTicketsCount)
+                : '554'
+          }
           tag='+9 new'
           actionLabel='View All'
           onAction={onViewAllTicketsClick}

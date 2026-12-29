@@ -2,6 +2,14 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+@font-face {
+  font-family: "PP Neue Machina";
+  src: url("/fonts/PPNeueMachina-PlainUltrabold.otf") format("opentype");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -236,6 +244,11 @@
 @layer utilities {
   .font-numeric {
     font-family: var(--font-neue-machina), sans-serif;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  .font-numeric-ultra {
+    font-family: "PP Neue Machina", var(--font-neue-machina), sans-serif;
+    font-weight: 800;
     font-variant-numeric: tabular-nums lining-nums;
   }
   .scrollbar-thin {

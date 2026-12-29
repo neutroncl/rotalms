@@ -1,4 +1,4 @@
-const QUIZ_ROUTE_PREFIX = '/quiz'
+const QUIZ_ROUTE_PREFIX = '/v1/quiz'
 
 export const QUIZ_ENDPOINTS = {
 

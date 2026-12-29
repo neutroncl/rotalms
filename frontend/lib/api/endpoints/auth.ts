@@ -7,4 +7,5 @@ export const AUTH_ENDPOINTS = {
   REQUEST_OTP: { method: 'POST', path: `${AUTH_ROUTE_PREFIX}/otp/request/`, requiresAuth: false },
   VERIFY_OTP: { method: 'POST', path: `${AUTH_ROUTE_PREFIX}/otp/verify/`, requiresAuth: false },
   REFRESH_TOKEN: { method: 'POST', path: `${AUTH_ROUTE_PREFIX}/token/refresh/`, requiresAuth: false },
+  LOGOUT: { method: 'POST', path: `${AUTH_ROUTE_PREFIX}/logout/`, requiresAuth: false },
 } as const
