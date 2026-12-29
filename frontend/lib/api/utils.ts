@@ -1,5 +1,3 @@
-'use server'
-
 import { COOKIE_KEYS } from "@/types/auth"
 import { cookies } from "next/headers"
 import { logger } from "@/lib/logger"

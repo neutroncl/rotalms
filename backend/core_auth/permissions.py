@@ -15,12 +15,10 @@ class IsProfileComplete(IsAuthenticated):
         if not is_authenticated:
             return False
 
-        # Read the state directly from the JWT payload
-        # This prevents an extra database hit on every API request
-        token_payload = request.auth.payload if request.auth else {}
-
-        # Fallback to DB check if token doesn't have the claim
-        return token_payload.get('profile_complete', request.user.profile_complete)
+        # Always read the authoritative DB state. JWTAuthentication has
+        # already loaded request.user, and the JWT claim can be stale after a
+        # profile edit or an admin change.
+        return request.user.profile_complete
 
 
 class IsSuperUserOrReadOnly(permissions.BasePermission):

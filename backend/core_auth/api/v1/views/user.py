@@ -7,6 +7,7 @@ from rest_framework.response import Response
 
 from core_auth.api.v1.serializers.user import (
     UserProfileResponseSerializer,
+    UserProfileSerializer,
     UserProfileUpdateSerializer,
 )
 from utils.image_optimizer import ImageOptimizer
@@ -20,12 +21,12 @@ AVATAR_SIZE = (256, 256)
     get=extend_schema(
         tags=['Auth', 'Profile'],
         summary="Get Current User Profile",
-        responses={200: UserProfileResponseSerializer},
+        responses={200: UserProfileSerializer},
     ),
     patch=extend_schema(
         tags=['Auth', 'Profile'],
         summary="Update Profile Partial (Complete Onboarding)",
-        description="Submit first_name, last_name, and/or avatar. Returns a fresh JWT pair with updated claims.",
+        description="Submit first_name, last_name, bio and/or avatar. Returns a fresh JWT pair with updated claims.",
         request=UserProfileUpdateSerializer,
         responses={200: UserProfileResponseSerializer},
     ),
@@ -53,7 +54,7 @@ class UserProfileUpdateView(generics.RetrieveUpdateAPIView):
         # Use different serializers for incoming data vs outgoing response
         if self.request.method in ['PUT', 'PATCH']:
             return UserProfileUpdateSerializer
-        return UserProfileResponseSerializer
+        return UserProfileSerializer
 
     def perform_update(self, serializer):
         avatar_file = serializer.validated_data.get('avatar')

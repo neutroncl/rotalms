@@ -33,7 +33,7 @@ const DEFAULT_COMPLETED_COURSES: CompletedCourseItem[] = [
     tags: ['Design Systems', 'UI Design', 'Prototyping'],
     durationLabel: '6-week program',
     completedLabel: 'Completed in Apr 2026',
-    bannerUrl: '/avatar.jpg',
+    bannerUrl: '/images/avatars/avatar.jpg',
   },
   {
     id: 'completed-3',
@@ -41,7 +41,7 @@ const DEFAULT_COMPLETED_COURSES: CompletedCourseItem[] = [
     tags: ['Wireframing', 'User Testing', 'UI Design'],
     durationLabel: '4-week program',
     completedLabel: 'Completed in Mar 2026',
-    bannerUrl: '/avatar.jpg',
+    bannerUrl: '/images/avatars/avatar.jpg',
   },
 ]
 

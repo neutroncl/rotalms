@@ -5,6 +5,35 @@ info:
   description: 'The first version of the ROTA OPENCORE API. Note: This is currently
     in development and is not intended for production use.'
 paths:
+  /api/v1/auth/logout/:
+    post:
+      operationId: v1_auth_logout_create
+      description: Blacklists the supplied refresh token so it can no longer be exchanged
+        for access tokens. Possession of the refresh token is the credential, so no
+        access token is required.
+      summary: Logout (revoke refresh token)
+      tags:
+      - Auth
+      - Token
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LogoutRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LogoutRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LogoutRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '205':
+          description: Refresh token revoked.
+        '400':
+          description: Missing, invalid, or already revoked token.
   /api/v1/auth/me/:
     get:
       operationId: v1_auth_me_retrieve
@@ -22,7 +51,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/UserProfileResponse'
+                $ref: '#/components/schemas/UserProfile'
           description: ''
     put:
       operationId: v1_auth_me_update
@@ -54,8 +83,8 @@ paths:
           description: ''
     patch:
       operationId: v1_auth_me_partial_update
-      description: Submit first_name, last_name, and/or avatar. Returns a fresh JWT
-        pair with updated claims.
+      description: Submit first_name, last_name, bio and/or avatar. Returns a fresh
+        JWT pair with updated claims.
       summary: Update Profile Partial (Complete Onboarding)
       tags:
       - Auth
@@ -84,8 +113,8 @@ paths:
     post:
       operationId: v1_auth_otp_request_create
       description: Sends a short-lived 6-digit OTP code to the provided email address
-        via background worker. If `settings.DEBUG` is enabled, the code is also returned
-        in the response body as `_debug_otp`.
+        via background worker. If `settings.DEBUG` and `settings.EMAIL_SANDBOX` are
+        enabled, the code is also returned in the response body as `_debug_otp`.
       summary: Request a 6-digit OTP code
       tags:
       - Auth
@@ -130,7 +159,8 @@ paths:
       operationId: v1_auth_otp_verify_create
       description: 'Validates the 6-digit OTP code for a given email. On success,
         burns the OTP and issues a SimpleJWT access/refresh token pair. Also returns
-        `profile_complete: false` if the user must finish onboarding.'
+        `profile_complete: false` if the user must finish onboarding. Every failure
+        returns the same generic error; a code is burned after 5 failed attempts.'
       summary: Verify OTP and exchange for JWT tokens
       tags:
       - Auth
@@ -1431,8 +1461,9 @@ components:
           maxLength: 150
         order:
           type: integer
-          maximum: 2147483647
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
         emoji:
           type: string
           nullable: true
@@ -1522,6 +1553,13 @@ components:
       - pdf_url
       - user_name
       - verification_code
+    LogoutRequest:
+      type: object
+      properties:
+        refresh:
+          type: string
+      required:
+      - refresh
     OTPRequest:
       type: object
       properties:
@@ -1539,7 +1577,7 @@ components:
         _debug_otp:
           type: string
           title: ' debug otp'
-          description: Only present when settings.DEBUG is True
+          description: Only present when DEBUG and EMAIL_SANDBOX are True
     OTPVerify:
       type: object
       properties:
@@ -1550,6 +1588,7 @@ components:
           type: string
           maxLength: 6
           minLength: 6
+          pattern: ^\d{6}$
       required:
       - code
       - email
@@ -1762,8 +1801,9 @@ components:
           maxLength: 150
         order:
           type: integer
-          maximum: 2147483647
+          maximum: 9223372036854775807
           minimum: 0
+          format: int64
         emoji:
           type: string
           nullable: true
@@ -1867,8 +1907,9 @@ components:
           type: boolean
         pass_score:
           type: integer
-          maximum: 2147483647
-          minimum: -2147483648
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
           nullable: true
         questions:
           type: array
@@ -1930,6 +1971,9 @@ components:
           type: string
           format: uri
           nullable: true
+        bio:
+          type: string
+          maxLength: 500
     PriorityEnum:
       enum:
       - low
@@ -2021,8 +2065,9 @@ components:
           type: boolean
         pass_score:
           type: integer
-          maximum: 2147483647
-          minimum: -2147483648
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
           nullable: true
         questions:
           type: array
@@ -2157,9 +2202,11 @@ components:
       required:
       - access
       - refresh
-    UserProfileResponse:
+    UserProfile:
       type: object
-      description: Formats the response, including a freshly minted token pair.
+      description: |-
+        Read-only profile data. Used for GET /me/ so reading a profile never mints
+        new credentials.
       properties:
         id:
           type: string
@@ -2179,6 +2226,45 @@ components:
           type: string
           format: uri
           readOnly: true
+        bio:
+          type: string
+          readOnly: true
+        profile_complete:
+          type: boolean
+          readOnly: true
+      required:
+      - avatar
+      - bio
+      - email
+      - id
+      - profile_complete
+    UserProfileResponse:
+      type: object
+      description: |-
+        Formats an update response, including a freshly minted token pair so the
+        updated profile_complete claim is reflected in the new tokens.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        avatar:
+          type: string
+          format: uri
+          readOnly: true
+        bio:
+          type: string
+          readOnly: true
         profile_complete:
           type: boolean
           readOnly: true
@@ -2191,6 +2277,7 @@ components:
       required:
       - access
       - avatar
+      - bio
       - email
       - id
       - profile_complete
@@ -2210,8 +2297,16 @@ components:
           type: string
           format: uri
           nullable: true
+        bio:
+          type: string
+          maxLength: 500
   securitySchemes:
     jwtAuth:
       type: http
       scheme: bearer
       bearerFormat: JWT
+servers:
+- url: http://localhost:31247
+  description: Local dev server
+- url: http://api.objectvault.sbs
+  description: HOMELAB TCI server

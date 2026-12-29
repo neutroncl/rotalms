@@ -33,7 +33,7 @@ const DEFAULT_COURSES: MyCourseItem[] = [
     statusBadge: 'In Progress',
     tone: 'in-progress',
     progressPercent: 0,
-    thumbnailUrl: '/avatar.jpg',
+    thumbnailUrl: '/images/avatars/avatar.jpg',
     statusGroup: 'Active',
   },
   {
@@ -43,7 +43,7 @@ const DEFAULT_COURSES: MyCourseItem[] = [
     statusBadge: 'Almost complete',
     tone: 'almost-complete',
     progressPercent: 95,
-    thumbnailUrl: '/avatar.jpg',
+    thumbnailUrl: '/images/avatars/avatar.jpg',
     statusGroup: 'Active',
   },
   {
@@ -53,7 +53,7 @@ const DEFAULT_COURSES: MyCourseItem[] = [
     statusBadge: 'Just Started',
     tone: 'just-started',
     progressPercent: 25,
-    thumbnailUrl: '/avatar.jpg',
+    thumbnailUrl: '/images/avatars/avatar.jpg',
     statusGroup: 'Active',
   },
   {
@@ -63,7 +63,7 @@ const DEFAULT_COURSES: MyCourseItem[] = [
     statusBadge: 'Almost complete',
     tone: 'almost-complete',
     progressPercent: 95,
-    thumbnailUrl: '/avatar.jpg',
+    thumbnailUrl: '/images/avatars/avatar.jpg',
     statusGroup: 'Active',
   },
 ]

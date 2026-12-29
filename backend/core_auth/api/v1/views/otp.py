@@ -1,16 +1,18 @@
 from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.db import transaction
+from django.utils import timezone
+from django.utils.crypto import constant_time_compare
 from rest_framework import status, views
 from rest_framework.response import Response
 from rest_framework.permissions import AllowAny
 from rest_framework.throttling import AnonRateThrottle
-from django.contrib.auth import get_user_model
 
 from drf_spectacular.utils import (
     extend_schema,
     extend_schema_view,
     OpenApiResponse,
     OpenApiExample,
-    OpenApiTypes,
     inline_serializer,
 )
 from rest_framework import serializers
@@ -38,7 +40,8 @@ class OTPVerifyThrottle(AnonRateThrottle):
         summary="Request a 6-digit OTP code",
         description=(
                 "Sends a short-lived 6-digit OTP code to the provided email address via background worker. "
-                "If `settings.DEBUG` is enabled, the code is also returned in the response body as `_debug_otp`."
+                "If `settings.DEBUG` and `settings.EMAIL_SANDBOX` are enabled, the code is also returned "
+                "in the response body as `_debug_otp`."
         ),
         request=OTPRequestSerializer,
         responses={
@@ -49,7 +52,7 @@ class OTPVerifyThrottle(AnonRateThrottle):
                         "detail": serializers.CharField(default="OTP sent successfully."),
                         "_debug_otp": serializers.CharField(
                             required=False,
-                            help_text="Only present when settings.DEBUG is True"
+                            help_text="Only present when DEBUG and EMAIL_SANDBOX are True"
                         ),
                     },
                 ),
@@ -82,21 +85,29 @@ class OTPRequestView(views.APIView):
         serializer.is_valid(raise_exception=True)
         email = serializer.validated_data['email']
 
-        user, _ = User.objects.get_or_create(email=email)
-
-        # Invalidate previous unused OTPs
-        OTP.objects.filter(user=user, is_used=False).update(is_used=True)
-
-        # Generate new OTP
-        otp_instance = OTP.objects.create(user=user)
-
-        # Dispatch the native Django 6.0 background task
-        send_otp_email.enqueue(email, otp_instance.code)
-
         response_data = {"detail": "OTP sent successfully."}
 
-        # Developer Experience (DX) Handling
-        if settings.EMAIL_SANDBOX:
+        user = User.objects.filter(email__iexact=email).first()
+        if user is None:
+            user = User.objects.create_user(email=email)
+
+        # Never issue codes for deactivated accounts. Return the same generic
+        # response so this endpoint can't be used to probe account state.
+        if not user.is_active:
+            return Response(response_data, status=status.HTTP_200_OK)
+
+        with transaction.atomic():
+            # Invalidate previous unused OTPs
+            OTP.objects.filter(user=user, is_used=False).update(is_used=True)
+            # Generate new OTP
+            otp_instance = OTP.objects.create(user=user)
+
+        # Dispatch the native Django 6.0 background task
+        send_otp_email.enqueue(user.email, otp_instance.code)
+
+        # Developer Experience (DX) Handling — only ever expose the code in a
+        # debug sandbox, never in production.
+        if settings.DEBUG and settings.EMAIL_SANDBOX:
             print(f"\n[DEBUG] OTP for {user.email}: {otp_instance.code}\n")
             response_data["_debug_otp"] = otp_instance.code
 
@@ -110,7 +121,9 @@ class OTPRequestView(views.APIView):
         description=(
                 "Validates the 6-digit OTP code for a given email. On success, burns the OTP "
                 "and issues a SimpleJWT access/refresh token pair. "
-                "Also returns `profile_complete: false` if the user must finish onboarding."
+                "Also returns `profile_complete: false` if the user must finish onboarding. "
+                "Every failure returns the same generic error; a code is burned after "
+                f"{OTP.MAX_ATTEMPTS} failed attempts."
         ),
         request=OTPVerifySerializer,
         responses={
@@ -149,10 +162,6 @@ class OTPRequestView(views.APIView):
                 description="Invalid, used, or expired OTP code.",
                 examples=[
                     OpenApiExample(
-                        "Expired Code",
-                        value={"detail": "OTP has expired."},
-                    ),
-                    OpenApiExample(
                         "Invalid Code",
                         value={"detail": "Invalid or expired OTP."},
                     ),
@@ -173,24 +182,44 @@ class OTPVerifyView(views.APIView):
         email = serializer.validated_data['email']
         code = serializer.validated_data['code']
 
-        try:
-            user = User.objects.get(email=email)
-            otp_instance = OTP.objects.get(user=user, code=code, is_used=False)
-        except (User.DoesNotExist, OTP.DoesNotExist):
-            return Response(
-                {"detail": "Invalid or expired OTP."},
-                status=status.HTTP_400_BAD_REQUEST
-            )
+        # Single generic response for every failure mode (unknown email,
+        # inactive account, wrong code, expired/used code) so responses can't
+        # be used as an oracle.
+        invalid_response = Response(
+            {"detail": "Invalid or expired OTP."},
+            status=status.HTTP_400_BAD_REQUEST
+        )
 
-        if not otp_instance.is_valid:
-            return Response(
-                {"detail": "OTP has expired."},
-                status=status.HTTP_400_BAD_REQUEST
-            )
+        user = User.objects.filter(email__iexact=email).first()
+        if user is None or not user.is_active:
+            return invalid_response
 
-        # Burn the OTP
-        otp_instance.is_used = True
-        otp_instance.save(update_fields=['is_used'])
+        now = timezone.now()
+        with transaction.atomic():
+            # Lock the user's active OTP so concurrent requests can't both
+            # consume it or bypass the attempt counter.
+            otp_instance = (
+                OTP.objects.select_for_update()
+                .filter(user=user, is_used=False, expires_at__gt=now)
+                .order_by('-created_at', '-pk')
+                .first()
+            )
+            if otp_instance is None or otp_instance.attempts >= OTP.MAX_ATTEMPTS:
+                return invalid_response
+
+            if not constant_time_compare(otp_instance.code, code):
+                otp_instance.attempts += 1
+                update_fields = ['attempts']
+                if otp_instance.attempts >= OTP.MAX_ATTEMPTS:
+                    # Burn the code once the attempt budget is exhausted.
+                    otp_instance.is_used = True
+                    update_fields.append('is_used')
+                otp_instance.save(update_fields=update_fields)
+                return invalid_response
+
+            # Burn the OTP as part of the same atomic transaction
+            otp_instance.is_used = True
+            otp_instance.save(update_fields=['is_used'])
 
         # Generate the JWT Pair
         refresh = ProgressiveTokenSerializer.get_token(user)

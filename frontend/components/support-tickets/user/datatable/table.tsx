@@ -4,7 +4,7 @@ import { features } from "../../admin/datatable/features";
 import { columns } from './columns'
 import { SupportTicket } from "@/types/support-ticket";
 
-import empty from '@/public/empty.png'
+import empty from '@/public/images/empty.png'
 import Image from "next/image";
 
 

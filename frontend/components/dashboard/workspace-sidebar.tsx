@@ -35,8 +35,8 @@ export interface WorkspaceSidebarProps {
 }
 
 const DEFAULT_LOGO_SRC = '/images/logo.svg'
-const FALLBACK_LOGO_SRC = '/logo.svg'
-const DEFAULT_AVATAR_SRC = '/avatar.jpg'
+const FALLBACK_LOGO_SRC = '/images/logo.svg'
+const DEFAULT_AVATAR_SRC = '/images/avatars/avatar.jpg'
 
 const DEFAULT_NAV_ITEMS: WorkspaceNavItem[] = [
   {

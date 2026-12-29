@@ -13,7 +13,6 @@ import type { CurrentUser } from './dashboard-shell'
 export interface EditProfileModalProps {
   open: boolean
   profile: CurrentUser | null
-  apiBaseUrl?: string
   onClose: () => void
   onSaved: (updated: CurrentUser) => void
 }
@@ -29,63 +28,14 @@ interface EditProfileFormValues {
 
 interface EditProfileFormProps {
   initialValues: EditProfileFormValues
-  apiBaseUrl?: string
   onClose: () => void
   onSaved: (updated: CurrentUser) => void
 }
 
 const COUNTRY_CODES = ['+49', '+98', '+1', '+44', '+971']
-const AUTH_STORAGE_EVENT = 'rota-auth-storage'
-
-function getAuthToken(): string | null {
-  if (typeof window === 'undefined') return null
-  return (
-    localStorage.getItem('access_token') ||
-    localStorage.getItem('access') ||
-    localStorage.getItem('token')
-  )
-}
-
-function syncJwtTokensIfPresent(raw: unknown) {
-  if (typeof window === 'undefined' || !raw || typeof raw !== 'object') return
-  const obj = raw as Record<string, unknown>
-  const container =
-    obj.data && typeof obj.data === 'object'
-      ? (obj.data as Record<string, unknown>)
-      : obj
-
-  const access =
-    typeof container.access === 'string'
-      ? container.access
-      : typeof container.access_token === 'string'
-        ? container.access_token
-        : null
-  const refresh =
-    typeof container.refresh === 'string'
-      ? container.refresh
-      : typeof container.refresh_token === 'string'
-        ? container.refresh_token
-        : null
-
-  let updated = false
-  if (access) {
-    localStorage.setItem('access_token', access)
-    localStorage.setItem('access', access)
-    updated = true
-  }
-  if (refresh) {
-    localStorage.setItem('refresh_token', refresh)
-    localStorage.setItem('refresh', refresh)
-    updated = true
-  }
-  if (updated) {
-    window.dispatchEvent(new Event(AUTH_STORAGE_EVENT))
-  }
-}
 
 function EditProfileForm({
   initialValues,
-  apiBaseUrl = '',
   onClose,
   onSaved,
 }: EditProfileFormProps) {
@@ -109,20 +59,23 @@ function EditProfileForm({
     setIsSaving(true)
 
     try {
-      const token = getAuthToken()
-      const endpoint = `${apiBaseUrl}/api/v1/auth/me/`
-
-      const res = await fetch(endpoint, {
+      const res = await fetch('/api/backend/v1/auth/me/', {
         method: 'PATCH',
+        credentials: 'same-origin',
         headers: {
           'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: JSON.stringify({
           first_name: form.first_name.trim(),
           last_name: form.last_name.trim(),
+          bio: form.bio.trim(),
         }),
       })
+
+      if (res.status === 401 || res.status === 403) {
+        window.location.replace('/login')
+        return
+      }
 
       if (!res.ok) {
         throw new Error('Failed to save profile changes.')
@@ -134,8 +87,6 @@ function EditProfileForm({
       } catch {
         data = null
       }
-
-      syncJwtTokensIfPresent(data)
 
       const payload =
         data && typeof data === 'object'
@@ -393,7 +344,6 @@ function EditProfileForm({
 export default function EditProfileModal({
   open,
   profile,
-  apiBaseUrl,
   onClose,
   onSaved,
 }: EditProfileModalProps) {
@@ -414,7 +364,6 @@ export default function EditProfileModal({
     <EditProfileForm
       key={formKey}
       initialValues={initialValues}
-      apiBaseUrl={apiBaseUrl}
       onClose={onClose}
       onSaved={onSaved}
     />

@@ -9,17 +9,11 @@ ENV UV_COMPILE_BYTECODE=1 \
 
 WORKDIR /app
 
-# Copy ONLY dependency definitions first to maximize Docker layer caching
 COPY pyproject.toml uv.lock ./
-
-# Mount the uv cache so subsequent builds don't re-download unmodified wheels
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev --no-install-project
 
-# Now copy the rest of the application code
 COPY . .
-
-# Second sync to install the project itself (pulls instantly from cache if unchanged)
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev
 
@@ -34,23 +28,17 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# Create user and directories in a single layer to reduce image size.
-# Because this project runs on local SQLite, it is crucial that the appuser
-# owns the root /app folder natively so the database can freely generate
-# lock/journal files (.sqlite3-journal) during write operations.
 RUN useradd -m appuser \
     && mkdir -p /app/static /app/staticfiles \
     && chown -R appuser:appuser /app
 
-# Bring over the isolated virtual environment from the builder
 COPY --from=builder --chown=appuser:appuser /app/.venv /app/.venv
-
-# Bring over the source code from the host
-COPY --chown=appuser:appuser . /app/
+COPY --from=builder --chown=appuser:appuser /app /app
 
 USER appuser
 
-# Run collectstatic natively (requires no uv wrapper)
+# Note: if rota_static is mounted over /app/staticfiles in compose,
+# also run collectstatic at container startup (or remove the volume if WhiteNoise serves it).
 RUN python manage.py collectstatic --noinput
 
 EXPOSE 31247

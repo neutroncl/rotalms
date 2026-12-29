@@ -23,33 +23,7 @@ export interface CurrentUser {
   avatar?: string
 }
 
-const AUTH_STORAGE_EVENT = 'rota-auth-storage'
-const DEFAULT_AVATAR_SRC = '/avatar.jpg'
-
-function getAccessToken(): string | null {
-  if (typeof window === 'undefined') return null
-  return (
-    localStorage.getItem('access_token') ||
-    localStorage.getItem('access') ||
-    localStorage.getItem('token')
-  )
-}
-
-function clearAuthAndNotify() {
-  if (typeof window === 'undefined') return
-  localStorage.removeItem('access_token')
-  localStorage.removeItem('refresh_token')
-  localStorage.removeItem('access')
-  localStorage.removeItem('refresh')
-  localStorage.removeItem('token')
-  window.dispatchEvent(new Event(AUTH_STORAGE_EVENT))
-}
-
-function getApiBaseUrl(): string {
-  const raw = process.env.NEXT_PUBLIC_API_BASE_URL?.trim()
-  if (!raw) return ''
-  return raw.replace(/\/+$/, '').replace(/\/api$/, '')
-}
+const DEFAULT_AVATAR_SRC = '/images/avatars/avatar.jpg'
 
 function asString(value: unknown): string | undefined {
   return typeof value === 'string' && value.trim().length > 0
@@ -110,61 +84,55 @@ function extractUser(raw: unknown): CurrentUser | null {
 
 export default function DashboardShell() {
   const [user, setUser] = useState<CurrentUser | null>(null)
-  const [fetchedForToken, setFetchedForToken] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
   const [isEditOpen, setIsEditOpen] = useState<boolean>(false)
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false)
 
-  const baseUrl = getApiBaseUrl()
-  const token = getAccessToken()
-
   useEffect(() => {
-    if (!token) {
-      queueMicrotask(() => {
-        clearAuthAndNotify()
-        setFetchedForToken('__none__')
-      })
-      return
-    }
-
     let cancelled = false
 
-    fetch(`${baseUrl}/api/v1/auth/me/`, {
-      method: 'GET',
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
-    })
-      .then(async (res) => {
+    const loadProfile = async () => {
+      try {
+        // Same-origin proxy: auth cookies are attached automatically and
+        // expired access tokens are refreshed server-side.
+        const res = await fetch('/api/backend/v1/auth/me/', {
+          method: 'GET',
+          credentials: 'same-origin',
+          cache: 'no-store',
+        })
         if (res.status === 401 || res.status === 403) {
-          clearAuthAndNotify()
-          return null
+          window.location.replace('/login')
+          return
         }
-        if (!res.ok) return null
-        return res.json()
-      })
-      .then((data) => {
+        if (!res.ok) return
+        const data: unknown = await res.json()
         const parsed = extractUser(data)
         if (!cancelled && parsed) {
           setUser(parsed)
         }
-      })
-      .catch(() => {
+      } catch {
         // Keep fallback UI on transient network errors
-      })
-      .finally(() => {
-        if (!cancelled) {
-          setFetchedForToken(token)
-        }
-      })
+      }
+    }
+
+    void loadProfile()
 
     return () => {
       cancelled = true
     }
-  }, [baseUrl, token])
+  }, [])
 
-  void (Boolean(token) && fetchedForToken !== token)
+  const handleLogout = async () => {
+    try {
+      await fetch('/api/auth/logout/', {
+        method: 'POST',
+        credentials: 'same-origin',
+      })
+    } finally {
+      window.location.replace('/login')
+    }
+  }
+
   const displayFirstName = user?.first_name?.trim() || 'Student'
   const fullDisplayName = [user?.first_name?.trim(), user?.last_name?.trim()]
     .filter(Boolean)
@@ -233,13 +201,12 @@ export default function DashboardShell() {
         userName={fullDisplayName || displayFirstName}
         userEmail={user?.email}
         avatarUrl={user?.avatar || DEFAULT_AVATAR_SRC}
-        onLogoutClick={clearAuthAndNotify}
+        onLogoutClick={() => void handleLogout()}
       />
 
       <EditProfileModal
         open={isEditOpen}
         profile={user}
-        apiBaseUrl={baseUrl}
         onClose={() => setIsEditOpen(false)}
         onSaved={(updated) =>
           setUser((prev) => ({

@@ -33,7 +33,7 @@ const DEFAULT_SESSIONS: LiveSessionItem[] = [
   timeText: '15:30 PM',
   watchingCount: '+98',
   bannerUrl: '/images/math.jpeg',
-  avatars: ['/images/avatars/avatar.jpg', '/images/avatars/avatar2.jpg', '/images/avatars/avatar3.jpg'],
+  avatars: ['/images/avatars/images/avatars/avatar.jpg', '/images/avatars/avatar2.jpg', '/images/avatars/avatar3.jpg'],
 },
   {
     id: 'session-2',
@@ -44,8 +44,8 @@ const DEFAULT_SESSIONS: LiveSessionItem[] = [
     dateText: 'Wednesday, May 13',
     timeText: '17:00 Pm',
     watchingCount: '+64',
-    bannerUrl: '/avatar.jpg',
-    avatars: ['/images/avatars/avatar.jpg', '/images/avatars/avatar2.jpg', '/images/avatars/avatar3.jpg'],
+    bannerUrl: '/images/avatars/avatar.jpg',
+    avatars: ['/images/avatars/images/avatars/avatar.jpg', '/images/avatars/avatar2.jpg', '/images/avatars/avatar3.jpg'],
   },
   {
     id: 'session-3',
@@ -56,8 +56,8 @@ const DEFAULT_SESSIONS: LiveSessionItem[] = [
     dateText: 'Friday, May 15',
     timeText: '16:00 Pm',
     watchingCount: '+41',
-    bannerUrl: '/avatar.jpg',
-    avatars: ['/images/avatars/avatar2.jpg', '/images/avatars/avatar.jpg', '/images/avatars/avatar3.jpg'],
+    bannerUrl: '/images/avatars/avatar.jpg',
+    avatars: ['/images/avatars/avatar2.jpg', '/images/avatars/images/avatars/avatar.jpg', '/images/avatars/avatar3.jpg'],
   },
 ]
 
@@ -126,7 +126,7 @@ export default function UpcomingLivesCard({
       <div className='flex items-center justify-between gap-3 pt-1'>
         <div className='flex items-center gap-2 min-w-0'>
           <div className='flex -space-x-2 shrink-0'>
-            {(current.avatars ?? ['/avatar.jpg', '/avatar.jpg', '/avatar.jpg'])
+            {(current.avatars ?? ['/images/avatars/avatar.jpg', '/images/avatars/avatar.jpg', '/images/avatars/avatar.jpg'])
               .slice(0, 3)
               .map((src, idx) => (
                 <img

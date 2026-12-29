@@ -8,6 +8,7 @@ urlpatterns = [
 
     # Token Management
     path('token/refresh/', token.DecoratedTokenRefreshView.as_view(), name='token-refresh'),
+    path('logout/', token.LogoutView.as_view(), name='logout'),
 
     # Profile Management
     path('me/', user.UserProfileUpdateView.as_view(), name='user-profile'),

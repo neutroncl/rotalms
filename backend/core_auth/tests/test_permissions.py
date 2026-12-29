@@ -68,10 +68,18 @@ class IsProfileCompleteTests(TestCase):
             self.permission.has_permission(permission_request("GET", user=self.incomplete), None)
         )
 
-    def test_claim_overrides_db_state(self):
+    def test_stale_claim_cannot_bypass_db_state(self):
         request = permission_request(
             "GET",
             user=self.incomplete,
             auth=Mock(payload={"profile_complete": True}),
+        )
+        self.assertFalse(self.permission.has_permission(request, None))
+
+    def test_complete_db_state_wins_over_stale_claim(self):
+        request = permission_request(
+            "GET",
+            user=self.complete,
+            auth=Mock(payload={"profile_complete": False}),
         )
         self.assertTrue(self.permission.has_permission(request, None))

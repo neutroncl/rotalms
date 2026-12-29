@@ -9,20 +9,29 @@ services:
     restart: always
     env_file:
       - .env
+    environment:
+      VIRTUAL_HOST: api.objectvault.sbs
+      VIRTUAL_PORT: "31247"
+      LETSENCRYPT_HOST: api.objectvault.sbs
+      LETSENCRYPT_EMAIL: admin@objectvault.sbs
     depends_on:
       rota_db:
         condition: service_healthy
-    ports:
-      - "31247:31247"
+    expose:
+      - "31247"
+    networks:
+      - default
+      - proxy_net
     volumes:
       - rota_static:/app/staticfiles
     deploy:
       resources:
         limits:
-          cpus: '0.5'
-          memory: 384M      # Perfectly fits the ~207MB footprint
+          cpus: '1.5'
+          memory: 1536M
         reservations:
-          memory: 128M
+          cpus: '0.5'
+          memory: 512M
 
   rota_db:
     image: postgres:16
@@ -32,26 +41,29 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-    ports:
-      - "64510:5432"
     volumes:
       - rota_pgdata:/var/lib/postgresql/data
     deploy:
       resources:
         limits:
-          cpus: '0.5'
-          memory: 256M      # Postgres is currently using ~32MB; this leaves ample cache room
+          cpus: '1.0'
+          memory: 2G
         reservations:
-          memory: 128M
+          cpus: '0.5'
+          memory: 512M
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}" ]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 5
 
+networks:
+  default:
+  proxy_net:
+    external: true
+
 volumes:
   rota_static:
-
   rota_pgdata:
     external: true
     name: rota_backend_rota_pgdata

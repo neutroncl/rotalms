@@ -10,8 +10,11 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 import os
+import tempfile
 from datetime import timedelta
 from pathlib import Path
+
+from django.core.exceptions import ImproperlyConfigured
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -24,10 +27,22 @@ load_dotenv(BASE_DIR / ".env")
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 DEBUG = os.getenv("DEBUG", "False").lower() == "true"
-SECRET_KEY = os.getenv("SECRET_KEY", "unsafe-secret-key")
-ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", "*").split(",")
-# Sandbox defaults to DEBUG so OTPs are never leaked in production by accident.
-EMAIL_SANDBOX = os.getenv("EMAIL_SANDBOX", str(DEBUG)).lower() == "true"
+SECRET_KEY = os.getenv("SECRET_KEY")
+if not SECRET_KEY:
+    if not DEBUG:
+        raise ImproperlyConfigured("SECRET_KEY must be set when DEBUG is False.")
+    SECRET_KEY = "django-insecure-local-dev-only"
+elif not DEBUG and SECRET_KEY.startswith("django-insecure"):
+    # JWT signing uses SECRET_KEY, so a leaked dev key lets anyone mint tokens.
+    raise ImproperlyConfigured("Refusing to run with a django-insecure SECRET_KEY while DEBUG is False.")
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+    if host.strip()
+]
+# Sandbox is a debug-only feature: OTPs are never leaked when DEBUG is False,
+# even if EMAIL_SANDBOX=True is left in the environment.
+EMAIL_SANDBOX = DEBUG and os.getenv("EMAIL_SANDBOX", "true").lower() == "true"
 USE_API_ENVELOPE = os.getenv('USE_API_ENVELOPE', 'False').lower() in ('true', '1', 't', 'yes')
 
 SPECTACULAR_SETTINGS = {
@@ -35,6 +50,10 @@ SPECTACULAR_SETTINGS = {
     'DESCRIPTION': 'The first version of the ROTA OPENCORE API. Note: This is currently in development and is not intended for production use.',
     'VERSION': '0.1.0',
     'SERVE_INCLUDE_SCHEMA': False,
+    'SERVERS': [
+        {'url': 'http://localhost:31247', 'description': 'Local dev server'},
+        {'url': 'http://api.objectvault.sbs', 'description': 'HOMELAB TCI server'},
+    ],
 }
 AUTH_USER_MODEL = 'core_auth.User'
 SIMPLE_JWT = {
@@ -140,10 +159,8 @@ TEMPLATES = [
 WSGI_APPLICATION = 'rota.wsgi.application'
 
 # Allow-all by default only in dev; production should rely on CORS_ALLOWED_ORIGINS.
-ALLOWED_HOSTS = ["localhost", "127.0.0.1", "192.168.70.24"]
-
 CORS_ALLOW_ALL_ORIGINS = (
-    os.getenv("CORS_ALLOW_ALL_ORIGINS", str(DEBUG)).lower() == "true"
+        os.getenv("CORS_ALLOW_ALL_ORIGINS", str(DEBUG)).lower() == "true"
 )
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",
@@ -161,14 +178,31 @@ CSRF_TRUSTED_ORIGINS = [
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-DATABASES = {
+if os.getenv("POSTGRES_HOST"):
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": os.getenv("POSTGRES_DB"),
+            "USER": os.getenv("POSTGRES_USER"),
+            "PASSWORD": os.getenv("POSTGRES_PASSWORD"),
+            "HOST": os.getenv("POSTGRES_HOST"),
+            "PORT": os.getenv("POSTGRES_PORT", "5432"),
+        }
+    }
+else:
+    # CI and tests run without Postgres env vars; the container always sets POSTGRES_HOST.
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
+
+# Throttle counters are shared across gunicorn workers via a file-based cache.
+CACHES = {
     "default": {
-        "ENGINE": "django.db.backends.postgresql",
-        "NAME": os.getenv("POSTGRES_DB"),
-        "USER": os.getenv("POSTGRES_USER"),
-        "PASSWORD": os.getenv("POSTGRES_PASSWORD"),
-        "HOST": os.getenv("POSTGRES_HOST"),
-        "PORT": os.getenv("POSTGRES_PORT", "5432"),
+        "BACKEND": "django.core.cache.backends.filebased.FileBasedCache",
+        "LOCATION": os.path.join(tempfile.gettempdir(), "rota_cache"),
     }
 }
 
@@ -227,7 +261,7 @@ if USE_S3:
     AWS_SECRET_ACCESS_KEY = os.getenv("AWS_S3_SECRET_ACCESS_KEY")
     AWS_STORAGE_BUCKET_NAME = os.getenv("AWS_STORAGE_BUCKET_NAME")
 
-    # 2. CRITICAL FOR MINIO: Forces URL format to http://IP:9000/rota/file.jpg
+    # 2. Path-style addressing: forces URL format to https://storage.objectvault.sbs/rota/file.jpg
     AWS_S3_ADDRESSING_STYLE = "path"
 
     # 3. Disable SSL verification since we are using http:// locally
@@ -246,7 +280,7 @@ if USE_S3:
         protocol = "https" if "https" in str(AWS_S3_ENDPOINT_URL) else "http"
         MEDIA_URL = f"{protocol}://{AWS_S3_CUSTOM_DOMAIN}/"
     else:
-        # Fallback for local MinIO: http://192.168.70.24:9000/rota/
+        # Fallback for MinIO/S3 endpoint: https://storage.objectvault.sbs/rota/
         MEDIA_URL = f"{AWS_S3_ENDPOINT_URL}/{AWS_STORAGE_BUCKET_NAME}/"
 
     # 5. Storage Backends

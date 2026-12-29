@@ -5,7 +5,11 @@ from rest_framework_simplejwt.tokens import AccessToken, RefreshToken
 
 from core_auth.api.v1.serializers.otp import OTPRequestSerializer, OTPVerifySerializer
 from core_auth.api.v1.serializers.token import ProgressiveTokenSerializer
-from core_auth.api.v1.serializers.user import UserProfileResponseSerializer, UserProfileUpdateSerializer
+from core_auth.api.v1.serializers.user import (
+    UserProfileResponseSerializer,
+    UserProfileSerializer,
+    UserProfileUpdateSerializer,
+)
 from core_auth.models import User
 
 
@@ -40,6 +44,27 @@ class UserProfileUpdateSerializerTests(TestCase):
     def test_valid_names(self):
         serializer = UserProfileUpdateSerializer(data={"first_name": "Jane", "last_name": "Doe"})
         self.assertTrue(serializer.is_valid())
+
+    def test_bio_accepts_blank_string(self):
+        serializer = UserProfileUpdateSerializer(data={"bio": ""})
+        self.assertTrue(serializer.is_valid())
+
+    def test_bio_rejects_null(self):
+        serializer = UserProfileUpdateSerializer(data={"bio": None})
+        self.assertFalse(serializer.is_valid())
+
+    def test_bio_rejects_over_max_length(self):
+        serializer = UserProfileUpdateSerializer(data={"bio": "x" * 501})
+        self.assertFalse(serializer.is_valid())
+
+
+class UserProfileSerializerTests(TestCase):
+
+    def test_profile_serializer_never_includes_tokens(self):
+        user = User.objects.create_user(email="student@example.com")
+        data = UserProfileSerializer(user).data
+        self.assertNotIn("refresh", data)
+        self.assertNotIn("access", data)
 
 
 class UserProfileResponseSerializerTests(TestCase):

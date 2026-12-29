@@ -74,3 +74,7 @@ class OTPModelTests(TestCase):
             expires_at=timezone.now() - timedelta(seconds=1),
         )
         self.assertFalse(otp.is_valid)
+
+    def test_is_valid_false_when_attempts_exhausted(self):
+        otp = OTP.objects.create(user=self.user, attempts=OTP.MAX_ATTEMPTS)
+        self.assertFalse(otp.is_valid)

@@ -6,7 +6,7 @@ import { type DataTableFeatures } from './features'
 import { AssignableAdmin, MapDBRoleToUserFacingRole } from "@/types/user"
 import { AdminActionsCell } from "./actions"
 import { IconBadge } from "@/components/ui/icon-badge"
-import { USER_STATUS_CONFIG } from "@/components/user/config"
+import { USER_STATUS_CONFIG } from "@/components/support-tickets/config"
 
 const columnHelper = createColumnHelper<DataTableFeatures, AssignableAdmin>()
 
