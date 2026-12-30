@@ -73,23 +73,24 @@ const VerifyOTPStep = ({
   const formattedTime = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`
 
   const slotClass = error
-    ? 'font-[family-name:var(--font-neue-machina)] h-14 w-11 sm:w-12 rounded-2xl border border-red-500 bg-white/95 dark:bg-[#111111] text-lg font-normal text-[#1e1e1e] dark:text-[#E0E0E0] tabular-nums first:rounded-2xl last:rounded-2xl transition'
-    : 'font-[family-name:var(--font-neue-machina)] h-14 w-11 sm:w-12 rounded-2xl border border-[#E5E5E5] dark:border-white/[0.08] bg-white/95 dark:bg-[#111111] text-lg font-normal text-[#1e1e1e] dark:text-[#E0E0E0] tabular-nums focus:border-[#8CF000] first:rounded-2xl last:rounded-2xl transition'
+    ? 'font-[family-name:var(--font-neue-machina)] h-14 w-11 sm:w-12 rounded-2xl border border-red-500 bg-white/95 dark:bg-[#111111] text-lg font-normal text-[#1e1e1e] dark:text-[#E0E0E0] tabular-nums transition max-md:h-[92px] max-md:w-[42px] max-md:rounded-full! max-md:border-[#EC2D30] max-md:text-[32px] max-md:text-[#EC2D30]'
+    : 'font-[family-name:var(--font-neue-machina)] h-14 w-11 sm:w-12 rounded-2xl border border-[#E5E5E5] dark:border-white/[0.08] bg-white/95 dark:bg-[#111111] text-lg font-normal text-[#1e1e1e] dark:text-[#E0E0E0] tabular-nums focus:border-[#8CF000] transition max-md:h-[92px] max-md:w-[42px] max-md:rounded-full! max-md:text-[32px]'
 
   return (
     <div
       style={{ fontFamily: "var(--font-lato), 'Lato', sans-serif" }}
-      className='flex flex-col w-full gap-4 font-[family-name:var(--font-lato)] text-[#1e1e1e] dark:text-[#E0E0E0]'
+      className='flex flex-col w-full gap-4 font-[family-name:var(--font-lato)] text-[#1e1e1e] dark:text-[#E0E0E0] max-md:gap-[60px]'
     >
-      <div className='flex flex-col items-center gap-2.5'>
+      <div className='flex flex-col items-center gap-2.5 max-md:gap-3.5'>
         <InputOTP
           maxLength={OTP_LENGTH}
           value={code}
           onChange={(val) => onCodeChange(val.replace(/\D/g, '').slice(0, OTP_LENGTH))}
           disabled={disabled}
           autoFocus
+          containerClassName='w-full justify-center'
         >
-          <InputOTPGroup className='gap-2'>
+          <InputOTPGroup className='gap-2 max-md:w-full max-md:justify-between max-md:gap-0'>
             <InputOTPSlot index={0} className={slotClass} />
             <InputOTPSlot index={1} className={slotClass} />
             <InputOTPSlot index={2} className={slotClass} />
@@ -102,7 +103,9 @@ const VerifyOTPStep = ({
         <div className='flex w-full items-center justify-between pt-0.5'>
           <div className='min-h-4'>
             {error ? (
-              <span className='text-xs text-red-500'>{error}</span>
+              <span className='text-xs text-red-500 max-md:block max-md:max-w-[115px] max-md:text-[13px] max-md:leading-5 max-md:text-[#EC2D30]'>
+                {error}
+              </span>
             ) : (
               <span
                 style={{
@@ -120,7 +123,7 @@ const VerifyOTPStep = ({
             type='button'
             onClick={onResend}
             disabled={disabled || secondsLeft > 0}
-            className='inline-flex items-center gap-1 rounded-full border border-[#E5E5E5] dark:border-white/[0.08] bg-white/90 dark:bg-[#111111] px-3 py-1 text-xs font-medium text-[#1e1e1e] dark:text-[#E0E0E0] transition hover:bg-white dark:hover:bg-[#181818] disabled:opacity-50 cursor-pointer'
+            className='inline-flex items-center gap-1 rounded-full border border-[#E5E5E5] dark:border-white/[0.08] bg-white/90 dark:bg-[#111111] px-3 py-1 text-xs font-medium text-[#1e1e1e] dark:text-[#E0E0E0] transition hover:bg-white dark:hover:bg-[#181818] disabled:opacity-50 cursor-pointer max-md:h-7 max-md:border-[#EFEFEF] max-md:bg-white max-md:px-3 max-md:text-xs'
           >
             <span>Resend code</span>
             <ChevronRight className='h-3.5 w-3.5' />
@@ -128,7 +131,7 @@ const VerifyOTPStep = ({
         </div>
       </div>
 
-      <div className='flex w-full items-center justify-between pt-2 text-xs'>
+      <div className='flex w-full items-center justify-between pt-2 text-xs max-md:pt-0 max-md:text-sm max-md:leading-5'>
         <span className='text-[#1e1e1e]/65 dark:text-[#E0E0E0]/65'>
           Wrong email?
         </span>

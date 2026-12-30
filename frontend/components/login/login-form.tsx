@@ -136,10 +136,11 @@ const LoginForm = () => {
                 window.location.replace(isAdminPayload(data) ? '/admin' : '/')
             }
         } catch (err) {
+            const message = err instanceof Error && err.message ? err.message : ''
             setError(
-                err instanceof Error && err.message
-                    ? err.message
-                    : 'The entered code is incorrect.'
+                message === 'Invalid or expired OTP.' || !message
+                    ? 'The entered code is incorrect.'
+                    : message
             )
         } finally {
             setLoading(false)
@@ -210,17 +211,38 @@ const LoginForm = () => {
     const { header, button, component: StepComponent } = LOGIN_STEP_CONFIG[currentStep]
 
     return (
-        <div
-            className='h-full min-h-screen w-full flex items-center justify-center bg-cover bg-center'
-            style={{ backgroundImage: `url(${pageBg.src})` }}
-        >
+        <div className='relative h-full min-h-screen w-full flex items-center justify-center overflow-hidden bg-white'>
+            {/* Desktop ambient background */}
+            <div
+                aria-hidden='true'
+                className='pointer-events-none absolute inset-0 hidden bg-cover bg-center md:block'
+                style={{ backgroundImage: `url(${pageBg.src})` }}
+            />
+
+            {/* Mobile ambient blobs (Figma iPhone 13 & 14 login frames) */}
+            <div
+                aria-hidden='true'
+                className='pointer-events-none absolute inset-0 overflow-hidden bg-white md:hidden'
+            >
+                <div className='absolute inset-0 bg-[linear-gradient(180deg,#EDFADB_0%,#F7FFEF_20%,#FFFFFF_42%)]' />
+                <div className='absolute -top-10 left-5 h-[150px] w-[72px] rotate-[22deg] rounded-full bg-[#E9FAD3]' />
+                <div className='absolute top-[160px] left-[115px] size-[68px] rounded-full bg-[#ECFAD9]' />
+                <div className='absolute top-[232px] -right-[78px] h-[100px] w-[270px] -rotate-[14deg] rounded-full bg-[#E9FAD3]' />
+            </div>
+
             <form
                 id='login-step-form'
                 onSubmit={handleFormSubmit}
-                className='flex flex-col h-[35rem] w-xl rounded-4xl items-center gap-10x p-10x bg-cover bg-center'
-                style={{ backgroundImage: `url(${contentBg.src})` }}
+                className='relative isolate z-10 flex flex-col h-[35rem] w-xl rounded-4xl items-center gap-10x p-10x overflow-hidden max-md:h-auto max-md:min-h-screen max-md:w-full max-md:max-w-none max-md:rounded-none max-md:gap-0 max-md:overflow-visible max-md:bg-transparent max-md:px-12 max-md:pt-16 max-md:pb-0 max-md:items-center max-md:justify-center'
             >
-                <div className='flex flex-col items-center gap-6'>
+                {/* Desktop card background art */}
+                <div
+                    aria-hidden='true'
+                    className='pointer-events-none absolute inset-0 -z-10 hidden rounded-4xl bg-cover bg-center md:block'
+                    style={{ backgroundImage: `url(${contentBg.src})` }}
+                />
+
+                <div className='relative z-10 flex flex-col items-center gap-6 max-md:gap-5 max-md:w-full'>
                     <Image src={logo} alt='Logo' />
                     <LoginHeader
                         title={header.title}
@@ -229,7 +251,7 @@ const LoginForm = () => {
                     />
                 </div>
 
-                <div className='flex-1 w-full flex flex-col items-center justify-center gap-2'>
+                <div className='relative z-10 flex-1 w-full flex flex-col items-center justify-center gap-2 max-md:flex-none max-md:mt-[60px] max-md:gap-2'>
                     <StepComponent
                         email={email}
                         onEmailChange={setEmail}
@@ -245,16 +267,22 @@ const LoginForm = () => {
                         error={error}
                         disabled={loading}
                     />
-                    {error ? (
+                    {error && currentStep !== 'otp' ? (
                         <p className='text-sm text-red-500 text-center'>{error}</p>
                     ) : null}
                 </div>
 
-                <LoginFooter
-                    formId='login-step-form'
-                    disabled={loading}
-                    buttonText={loading ? 'Please wait...' : button.text}
-                />
+                <div
+                    className={`relative z-10 w-full ${
+                        currentStep === 'otp' ? 'max-md:mt-1' : 'max-md:mt-[60px]'
+                    }`}
+                >
+                    <LoginFooter
+                        formId='login-step-form'
+                        disabled={loading}
+                        buttonText={loading ? 'Please wait...' : button.text}
+                    />
+                </div>
             </form>
         </div>
     )

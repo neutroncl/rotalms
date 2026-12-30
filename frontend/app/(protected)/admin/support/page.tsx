@@ -57,29 +57,25 @@ const AdminSupportTicketsPage = () => {
   }
 
   return (
-    <div className='h-full w-full flex flex-col gap-4'>
-      <div id='section-heading' className='flex items-center justify-between'>
-        <TicketTopBar isAdmin />
-      </div>
+    <section className='flex w-full flex-col gap-4 rounded-[28px] border border-[#EFEFEF] bg-white p-4 sm:p-6 dark:border-white/[0.04] dark:bg-[#0A0A0A]'>
+      <TicketTopBar isAdmin />
 
-      <div id='content'>
-        {isLoading ? (
-          <div className='flex h-48 items-center justify-center gap-2 text-sm text-muted-foreground'>
-            <Loader2 className='size-4 animate-spin' />
-            Loading tickets...
-          </div>
-        ) : loadError ? (
-          <div role='alert' className='flex flex-col items-center justify-center gap-3 rounded-2xl bg-neutral-50 p-8x text-center text-sm text-destructive'>
-            <span>{loadError}</span>
-            <Button variant='outline' size='sm' className='rounded-full' onClick={() => void handleRetry()}>
-              Try again
-            </Button>
-          </div>
-        ) : (
-          <SupportTicketsTable data={tickets} />
-        )}
-      </div>
-    </div>
+      {isLoading ? (
+        <div className='flex h-48 items-center justify-center gap-2 text-sm text-muted-foreground'>
+          <Loader2 className='size-4 animate-spin' />
+          Loading tickets...
+        </div>
+      ) : loadError ? (
+        <div role='alert' className='flex flex-col items-center justify-center gap-3 rounded-2xl bg-neutral-50 p-8x text-center text-sm text-destructive'>
+          <span>{loadError}</span>
+          <Button variant='outline' size='sm' className='rounded-full' onClick={() => void handleRetry()}>
+            Try again
+          </Button>
+        </div>
+      ) : (
+        <SupportTicketsTable data={tickets} />
+      )}
+    </section>
   )
 }
 

@@ -19,12 +19,19 @@ export default function ProtectedShell({
   children: React.ReactNode
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  const { isAdmin } = useCurrentUser()
+  const { user, isAdmin } = useCurrentUser()
 
   return (
-    <div className='min-h-screen h-full w-full p-8x bg-muted flex flex-col gap-4'>
-      <TopBar onMenuClick={() => setSidebarOpen(true)} />
-      <div className='bg-card rounded-4xl h-full w-full p-6'>{children}</div>
+    <>
+      <main className='min-h-screen w-full bg-[#F5F5F5] p-4 sm:p-6 lg:p-8 dark:bg-[#141414]'>
+        <div className='mx-auto flex w-full max-w-[90rem] flex-col gap-5'>
+          <TopBar
+            firstName={user?.first_name?.trim() || 'there'}
+            onMenuClick={() => setSidebarOpen(true)}
+          />
+          {children}
+        </div>
+      </main>
 
       {isAdmin ? (
         <AdminSidebar
@@ -37,6 +44,6 @@ export default function ProtectedShell({
           onClose={() => setSidebarOpen(false)}
         />
       )}
-    </div>
+    </>
   )
 }

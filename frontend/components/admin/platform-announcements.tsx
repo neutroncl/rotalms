@@ -129,8 +129,8 @@ export default function PlatformAnnouncements({
   }, [announcements, normalizedQuery])
 
   return (
-    <main className='min-h-screen w-full bg-[#F5F5F5] p-4 sm:p-6 lg:p-14 dark:bg-[#141414]'>
-      <div className='mx-auto flex w-full max-w-[1329px] flex-col gap-2'>
+    <main className='min-h-screen w-full bg-[#F5F5F5] p-4 sm:p-6 lg:p-8 dark:bg-[#141414]'>
+      <div className='mx-auto flex w-full max-w-[90rem] flex-col gap-5'>
         <WorkspaceHeader
           firstName={firstName}
           searchQuery={searchQuery}

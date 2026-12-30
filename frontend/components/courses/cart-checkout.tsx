@@ -245,8 +245,8 @@ export default function CartCheckout({
   }
 
   return (
-    <main className='min-h-screen w-full bg-[#F5F5F5] p-4 sm:p-6 lg:p-14 dark:bg-[#141414]'>
-      <div className='mx-auto flex w-full max-w-[1329px] flex-col gap-2'>
+    <main className='min-h-screen w-full bg-[#F5F5F5] p-4 sm:p-6 lg:p-8 dark:bg-[#141414]'>
+      <div className='mx-auto flex w-full max-w-[90rem] flex-col gap-5'>
         <WorkspaceHeader
           firstName={firstName}
           searchQuery={searchQuery}
@@ -256,9 +256,9 @@ export default function CartCheckout({
           onSettingsClick={onSettingsClick}
         />
 
-        <div className='grid grid-cols-1 gap-2 xl:grid-cols-[minmax(0,894fr)_minmax(0,427fr)]'>
+        <div className='grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,894fr)_minmax(0,427fr)]'>
           {/* Left column */}
-          <div className='flex min-w-0 flex-col gap-2'>
+          <div className='flex min-w-0 flex-col gap-5'>
             {/* Cart card */}
             <section className='flex flex-col rounded-[32px] bg-white p-1 dark:bg-[#0A0A0A]'>
               <div className='flex h-16 items-center justify-between gap-7 px-6 py-2'>
@@ -505,7 +505,7 @@ export default function CartCheckout({
           </div>
 
           {/* Right column */}
-          <div className='flex min-w-0 flex-col gap-2'>
+          <div className='flex min-w-0 flex-col gap-5'>
             {/* Discount card */}
             <section className='flex flex-col rounded-[32px] bg-white p-1 dark:bg-[#0A0A0A]'>
               <div className='flex h-16 items-center justify-between gap-7 px-6 py-2'>

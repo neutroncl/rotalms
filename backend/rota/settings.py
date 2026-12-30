@@ -166,14 +166,14 @@ CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",
     "http://192.168.70.24:3000",
     "http://192.168.70.107:3000",
-    "https://backend.website.com",
+    "https://api.objectvault.sbs",
 ]
 
 CSRF_TRUSTED_ORIGINS = [
     "http://localhost:3000",
     "http://192.168.70.24:3000",
     "http://192.168.70.107:3000",
-    "https://api.website.com",
+    "https://api.objectvault.sbs",
 ]
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases

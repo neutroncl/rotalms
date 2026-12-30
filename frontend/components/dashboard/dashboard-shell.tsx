@@ -3,7 +3,9 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import TopBar from '@/components/shared/top-bar'
+import WorkspaceHeader from '@/components/layout/workspace-header'
 import WorkspaceSidebar from '@/components/dashboard/workspace-sidebar'
+import MobileStreakScoreCards from '@/components/dashboard/mobile-streak-score-cards'
 import StatsRow from '@/components/dashboard/stats-row'
 import ContinueLearningCard from '@/components/dashboard/continue-learning-card'
 import UpcomingLivesCard from '@/components/dashboard/upcoming-lives-card'
@@ -32,7 +34,7 @@ import {
 
 export type CurrentUser = SessionUser
 
-const DEFAULT_AVATAR_SRC = '/images/avatars/avatar.jpg'
+const DEFAULT_AVATAR_SRC = '/images/figma/user-avatar.jpg'
 
 export default function DashboardShell() {
   const router = useRouter()
@@ -155,78 +157,116 @@ export default function DashboardShell() {
 
   return (
     <main className='min-h-screen w-full bg-[#F5F5F5] dark:bg-[#141414] p-4 sm:p-6 lg:p-8'>
-      <div className='max-w-[90rem] mx-auto flex flex-col gap-5'>
-        <TopBar
-          firstName={displayFirstName}
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
-          onMenuClick={() => setIsSidebarOpen(true)}
-        />
+      <div className='max-w-[90rem] mx-auto flex flex-col gap-5 max-md:gap-2'>
+        {/* Mobile header (Figma mobile frames) */}
+        <div className='md:hidden'>
+          <WorkspaceHeader
+            firstName={displayFirstName}
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            onMenuClick={() => setIsSidebarOpen(true)}
+          />
+        </div>
+
+        {/* Desktop header */}
+        <div className='max-md:hidden'>
+          <TopBar
+            firstName={displayFirstName}
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            onMenuClick={() => setIsSidebarOpen(true)}
+          />
+        </div>
 
         {/* Row 1: KPI Strip + Continue Learning + Upcoming Lives | Student Profile */}
-        <div className='grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch'>
-          <div className='xl:col-span-8 flex flex-col gap-5'>
-            <StatsRow
-              totalCourses={courses ? courses.length : undefined}
-              certificates={certificates ? certificates.length : undefined}
-            />
-            <div className='grid grid-cols-1 md:grid-cols-2 gap-5 flex-1'>
-              <ContinueLearningCard
-                id='continue-learning'
-                courseTitle={
-                  courses && courses.length > 0
-                    ? (courses[0].title ?? undefined)
-                    : undefined
-                }
+        <div className='grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch max-md:contents'>
+          <div className='xl:col-span-8 flex flex-col gap-5 max-md:contents'>
+            <div className='md:contents max-md:hidden'>
+              <StatsRow
+                totalCourses={courses ? courses.length : undefined}
+                certificates={certificates ? certificates.length : undefined}
               />
-              <UpcomingLivesCard id='upcoming-lives' />
+            </div>
+            <div className='grid grid-cols-1 md:grid-cols-2 gap-5 flex-1 max-md:contents'>
+              <div className='md:contents max-md:order-1'>
+                <ContinueLearningCard
+                  id='continue-learning'
+                  courseTitle={
+                    courses && courses.length > 0
+                      ? (courses[0].title ?? undefined)
+                      : undefined
+                  }
+                />
+              </div>
+              <div className='md:contents max-md:order-5'>
+                <UpcomingLivesCard id='upcoming-lives' />
+              </div>
             </div>
           </div>
 
-          <div className='xl:col-span-4'>
-            <StudentProfileCard
-              fullName={fullDisplayName || undefined}
-              bio={user?.bio}
-              avatarUrl={user?.avatar || DEFAULT_AVATAR_SRC}
-              onEditClick={() => setIsEditOpen(true)}
-            />
+          <div className='xl:col-span-4 max-md:contents'>
+            <div className='md:contents max-md:order-3'>
+              <StudentProfileCard
+                fullName={fullDisplayName || undefined}
+                bio={user?.bio}
+                avatarUrl={user?.avatar || DEFAULT_AVATAR_SRC}
+                onEditClick={() => setIsEditOpen(true)}
+              />
+            </div>
           </div>
         </div>
 
         {/* Row 2: Skills + Lessons Chart | Core Competencies | Learning Hour */}
-        <div className='grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch'>
-          <div className='lg:col-span-3 flex flex-col gap-5'>
-            <SkillsCard />
-            <LessonsChartCard />
+        <div className='grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch max-md:contents'>
+          <div className='lg:col-span-3 flex flex-col gap-5 max-md:contents'>
+            <div className='md:contents max-md:hidden'>
+              <SkillsCard />
+            </div>
+            <div className='md:contents max-md:order-7'>
+              <LessonsChartCard />
+            </div>
           </div>
 
-          <div className='lg:col-span-5'>
-            <CompetenciesCard />
+          <div className='lg:col-span-5 max-md:contents'>
+            <div className='md:contents max-md:hidden'>
+              <CompetenciesCard />
+            </div>
           </div>
 
-          <div className='lg:col-span-4'>
-            <LearningHourCard />
+          <div className='lg:col-span-4 max-md:contents'>
+            <div className='md:contents max-md:order-2'>
+              <LearningHourCard />
+            </div>
           </div>
         </div>
 
         {/* Row 3: My Courses | Completed Courses */}
-        <div className='grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch'>
-          <div className='lg:col-span-8'>
-            <MyCoursesCard
-              id='my-courses'
-              courses={courseItems}
-              onCourseClick={(course) =>
-                router.push(`/courses/${encodeURIComponent(course.id)}`)
-              }
-            />
+        <div className='grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch max-md:contents'>
+          <div className='lg:col-span-8 max-md:contents'>
+            <div className='md:contents max-md:order-4'>
+              <MyCoursesCard
+                id='my-courses'
+                courses={courseItems}
+                onCourseClick={(course) =>
+                  router.push(`/courses/${encodeURIComponent(course.id)}`)
+                }
+              />
+            </div>
           </div>
-          <div className='lg:col-span-4'>
-            <CompletedCoursesCard
-              id='certificates'
-              items={completedItems}
-              onSelectCourse={handleSelectCertificate}
-            />
+          <div className='lg:col-span-4 max-md:contents'>
+            <div className='md:contents max-md:hidden'>
+              <CompletedCoursesCard
+                id='certificates'
+                items={completedItems}
+                onSelectCourse={handleSelectCertificate}
+              />
+            </div>
           </div>
+        </div>
+
+        {/* Mobile-only Day Streak + Avg. Score pair */}
+        <div className='max-md:order-6 md:hidden'>
+          <MobileStreakScoreCards />
         </div>
       </div>
 

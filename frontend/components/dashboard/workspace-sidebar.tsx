@@ -42,7 +42,7 @@ export interface WorkspaceSidebarProps {
 
 const DEFAULT_LOGO_SRC = '/images/logo.svg'
 const FALLBACK_LOGO_SRC = '/images/logo.svg'
-const DEFAULT_AVATAR_SRC = '/images/avatars/avatar.jpg'
+const DEFAULT_AVATAR_SRC = '/images/figma/user-avatar.jpg'
 
 // Invoices already has a dedicated row at the bottom of the drawer.
 const DEFAULT_NAV_ITEMS: WorkspaceNavItem[] = STUDENT_NAV_ITEMS.filter(
@@ -189,12 +189,12 @@ export default function WorkspaceSidebar({
     >
       <aside
         onClick={(e) => e.stopPropagation()}
-        className='sidebar-scroll relative w-full max-w-[430px] h-full bg-white dark:bg-[#0A0A0A] text-[#1e1e1e] dark:text-[#E0E0E0] border-r border-[#EFEFEF] dark:border-white/[0.05] overflow-y-auto flex flex-col justify-between p-6 sm:p-7 shadow-2xl'
+        className='sidebar-scroll relative w-full max-w-[430px] h-full bg-white dark:bg-[#0A0A0A] text-[#1e1e1e] dark:text-[#E0E0E0] border-r border-[#EFEFEF] dark:border-white/[0.05] overflow-y-auto flex flex-col justify-between p-6 sm:p-7 shadow-2xl max-md:px-8 max-md:pt-10 max-md:pb-8 max-md:font-[family-name:var(--font-lato)]'
       >
         {/* Top-Left Ambient Lime/Olive Glow */}
         <div
           aria-hidden='true'
-          className='pointer-events-none absolute -top-24 -left-24 w-80 h-64 rounded-full select-none'
+          className='pointer-events-none absolute -top-24 -left-24 w-80 h-64 rounded-full select-none max-md:-top-28 max-md:-left-28 max-md:h-[360px] max-md:w-[420px]'
         >
           <div
             className='w-full h-full dark:hidden'
@@ -254,21 +254,21 @@ export default function WorkspaceSidebar({
           </div>
 
           {/* 2-Column Workspace Cards Grid */}
-          <div className='grid grid-cols-2 gap-3.5'>
+          <div className='grid grid-cols-2 gap-3.5 max-md:gap-2'>
             {items.map((item) => {
               const itemClassName =
-                'text-left rounded-[22px] bg-[#FAFAFA] dark:bg-[#111111] hover:bg-[#F4F4F5] dark:hover:bg-[#161616] border border-[#F0F0F0] dark:border-white/[0.04] p-4 sm:p-5 min-h-[116px] flex flex-col justify-between gap-3 transition cursor-pointer group'
+                'text-left rounded-[22px] bg-[#FAFAFA] dark:bg-[#111111] hover:bg-[#F4F4F5] dark:hover:bg-[#161616] border border-[#F0F0F0] dark:border-white/[0.04] p-4 sm:p-5 min-h-[116px] flex flex-col justify-between gap-3 transition cursor-pointer group max-md:min-h-0 max-md:items-center max-md:rounded-[20px] max-md:gap-0 max-md:border-0 max-md:p-5'
               const content = (
                 <>
                   <div className='flex items-center justify-between gap-2 w-full'>
-                    <span className='text-sm sm:text-[15px] font-normal text-[#1e1e1e] dark:text-[#E0E0E0] leading-snug'>
+                    <span className='text-sm sm:text-[15px] font-normal text-[#1e1e1e] dark:text-[#E0E0E0] leading-snug max-md:text-base max-md:leading-6'>
                       {item.label}
                     </span>
                     <ArrowRight className='size-4 stroke-[1.6] text-[#1e1e1e] dark:text-[#E0E0E0]/85 group-hover:translate-x-0.5 transition-transform shrink-0' />
                   </div>
 
                   {item.description ? (
-                    <p className='text-[11px] font-light text-[#1e1e1e]/70 dark:text-[#E0E0E0]/65 leading-[1.45] line-clamp-2'>
+                    <p className='text-[11px] font-light text-[#1e1e1e]/70 dark:text-[#E0E0E0]/65 leading-[1.45] line-clamp-2 max-md:hidden'>
                       {item.description}
                     </p>
                   ) : null}
@@ -303,9 +303,9 @@ export default function WorkspaceSidebar({
         </div>
 
         {/* Bottom Section: User Profile Card + Actions */}
-        <div className='relative z-10 mt-8 pt-2 flex flex-col gap-2'>
+        <div className='relative z-10 mt-8 pt-2 flex flex-col gap-2 max-md:mt-auto max-md:gap-0 max-md:overflow-hidden max-md:rounded-[28px] max-md:border max-md:border-[#EFEFEF] max-md:bg-white max-md:pt-0 dark:max-md:border-white/[0.06] dark:max-md:bg-[#0A0A0A]'>
           {/* User Profile Box */}
-          <div className='rounded-[22px] bg-[#FAFAFA] dark:bg-[#111111] border border-[#F0F0F0] dark:border-white/[0.04] p-3.5 flex items-center gap-3.5 mb-2'>
+          <div className='rounded-[22px] bg-[#FAFAFA] dark:bg-[#111111] border border-[#F0F0F0] dark:border-white/[0.04] p-3.5 flex items-center gap-3.5 mb-2 max-md:mb-0 max-md:rounded-none max-md:border-x-0 max-md:border-t-0 max-md:border-b max-md:border-b-[#EFEFEF] max-md:bg-transparent max-md:p-5 max-md:pb-4 dark:max-md:border-b-white/[0.06]'>
             <div className='size-11 rounded-full overflow-hidden bg-[#1A1A1A] border border-[#E6E6E6] dark:border-white/[0.08] shrink-0'>
               <img
                 src={imgSrc}
@@ -321,10 +321,10 @@ export default function WorkspaceSidebar({
             </div>
 
             <div className='min-w-0 flex flex-col'>
-              <span className='text-sm font-normal text-[#1e1e1e] dark:text-[#E0E0E0] truncate'>
+              <span className='text-sm font-normal text-[#1e1e1e] dark:text-[#E0E0E0] truncate max-md:text-base'>
                 {userName}
               </span>
-              <span className='text-xs font-light text-[#1e1e1e]/70 dark:text-[#E0E0E0]/65 truncate'>
+              <span className='text-xs font-light text-[#1e1e1e]/70 dark:text-[#E0E0E0]/65 truncate max-md:text-sm'>
                 {userEmail}
               </span>
             </div>
@@ -334,11 +334,11 @@ export default function WorkspaceSidebar({
           <button
             type='button'
             onClick={handleInvoicesClick}
-            className='w-full h-12 px-3.5 rounded-2xl hover:bg-[#F7F7F7] dark:hover:bg-white/[0.04] flex items-center justify-between gap-3 text-left transition cursor-pointer'
+            className='w-full h-12 px-3.5 rounded-2xl hover:bg-[#F7F7F7] dark:hover:bg-white/[0.04] flex items-center justify-between gap-3 text-left transition cursor-pointer max-md:rounded-none max-md:px-5 max-md:hover:bg-transparent dark:max-md:hover:bg-transparent'
           >
             <div className='flex items-center gap-3 min-w-0'>
-              <ReceiptText className='size-4 stroke-[1.6] text-[#1e1e1e] dark:text-[#E0E0E0]/85 shrink-0' />
-              <span className='text-sm font-normal text-[#1e1e1e] dark:text-[#E0E0E0] truncate'>
+              <ReceiptText className='size-4 stroke-[1.6] text-[#1e1e1e] dark:text-[#E0E0E0]/85 shrink-0 max-md:size-5' />
+              <span className='text-sm font-normal text-[#1e1e1e] dark:text-[#E0E0E0] truncate max-md:text-base'>
                 Invoices
               </span>
             </div>
@@ -346,10 +346,10 @@ export default function WorkspaceSidebar({
           </button>
 
           {/* Dark Mode Row + Capsule Switch */}
-          <div className='w-full h-12 px-3.5 rounded-2xl flex items-center justify-between gap-3'>
+          <div className='w-full h-12 px-3.5 rounded-2xl flex items-center justify-between gap-3 max-md:rounded-none max-md:px-5'>
             <div className='flex items-center gap-3 min-w-0'>
-              <Moon className='size-4 stroke-[1.6] text-[#1e1e1e] dark:text-[#E0E0E0]/85 shrink-0' />
-              <span className='text-sm font-normal text-[#1e1e1e] dark:text-[#E0E0E0] truncate'>
+              <Moon className='size-4 stroke-[1.6] text-[#1e1e1e] dark:text-[#E0E0E0]/85 shrink-0 max-md:size-5' />
+              <span className='text-sm font-normal text-[#1e1e1e] dark:text-[#E0E0E0] truncate max-md:text-base'>
                 Dark mode
               </span>
             </div>
@@ -379,11 +379,11 @@ export default function WorkspaceSidebar({
           <button
             type='button'
             onClick={() => void handleLogout()}
-            className='w-full h-12 px-3.5 rounded-2xl hover:bg-[#F7F7F7] dark:hover:bg-white/[0.04] flex items-center justify-between gap-3 text-left transition cursor-pointer'
+            className='w-full h-12 px-3.5 rounded-2xl hover:bg-[#F7F7F7] dark:hover:bg-white/[0.04] flex items-center justify-between gap-3 text-left transition cursor-pointer max-md:h-16 max-md:rounded-none max-md:border-t max-md:border-[#EFEFEF] max-md:px-5 max-md:hover:bg-transparent dark:max-md:border-t-white/[0.06] dark:max-md:hover:bg-transparent'
           >
             <div className='flex items-center gap-3 min-w-0'>
-              <LogOut className='size-4 stroke-[1.6] text-[#1e1e1e] dark:text-[#E0E0E0]/85 shrink-0' />
-              <span className='text-sm font-normal text-[#1e1e1e] dark:text-[#E0E0E0] truncate'>
+              <LogOut className='size-4 stroke-[1.6] text-[#1e1e1e] dark:text-[#E0E0E0]/85 shrink-0 max-md:size-5' />
+              <span className='text-sm font-normal text-[#1e1e1e] dark:text-[#E0E0E0] truncate max-md:text-base'>
                 Log out
               </span>
             </div>

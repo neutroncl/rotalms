@@ -5,7 +5,6 @@ import { Loader2 } from 'lucide-react'
 
 import CreateTicketDialog from '@/components/support-tickets/user/create-ticket-dialog'
 import { Button } from '@/components/ui/button'
-import { ArrowRight } from 'lucide-react'
 
 import { listAllCourses } from '@/lib/api/courses'
 import { createTicket, listDetailedTickets } from '@/lib/api/tickets'
@@ -93,45 +92,25 @@ const UserSupportPage = () => {
 
     return (
         <>
-            <div className='flex w-full gap-4 h-full'>
+            <section className='flex w-full flex-col gap-4 rounded-[28px] border border-[#EFEFEF] bg-white p-4 sm:p-6 dark:border-white/[0.04] dark:bg-[#0A0A0A]'>
+                <TicketTopBar onClick={() => setIsCreateTicketOpen(true)} />
 
-                <div id='text-section' className='w-1/3 flex flex-col gap-4 justify-between' >
-
-                    {/* <span className='text-xs'>How can we help?</span> */}
-                    <div className='max-w-[20rem] flex flex-col leading-0'>
-                        <span className='text-3xl'>Have a question? </span>
-                        <span className='text-3xl text-muted-foreground'>We’ve probably answered it here. If not, our support team is just a </span>
-                        <span className='text-3xl'>ticket away.</span>
-
+                {isLoading ? (
+                    <div className='flex h-48 items-center justify-center gap-2 text-sm text-muted-foreground'>
+                        <Loader2 className='size-4 animate-spin' />
+                        Loading tickets...
                     </div>
-
-                    <Button className='rounded-full w-fit' onClick={() => setIsCreateTicketOpen(true)}>
-                        Create Support Ticket
-                        <ArrowRight />
-                    </Button>
-                </div>
-
-                <div id='table-section' className='w-2/3 flex flex-col gap-4 p-4 rounded-2xl border'>
-                    <TicketTopBar onClick={() => setIsCreateTicketOpen(true)} />
-
-                    {isLoading ? (
-                        <div className='flex h-48 items-center justify-center gap-2 text-sm text-muted-foreground'>
-                            <Loader2 className='size-4 animate-spin' />
-                            Loading tickets...
-                        </div>
-                    ) : loadError ? (
-                        <div role='alert' className='flex flex-col items-center justify-center gap-3 rounded-2xl bg-neutral-50 p-8x text-center text-sm text-destructive'>
-                            <span>{loadError}</span>
-                            <Button variant='outline' size='sm' className='rounded-full' onClick={() => void handleRetry()}>
-                                Try again
-                            </Button>
-                        </div>
-                    ) : (
-                        <UserSupportTicketsTable data={tickets} />
-                    )}
-
-                </div>
-            </div>
+                ) : loadError ? (
+                    <div role='alert' className='flex flex-col items-center justify-center gap-3 rounded-2xl bg-neutral-50 p-8x text-center text-sm text-destructive'>
+                        <span>{loadError}</span>
+                        <Button variant='outline' size='sm' className='rounded-full' onClick={() => void handleRetry()}>
+                            Try again
+                        </Button>
+                    </div>
+                ) : (
+                    <UserSupportTicketsTable data={tickets} />
+                )}
+            </section>
 
             <CreateTicketDialog
                 open={isCreateTicketOpen}
@@ -140,7 +119,6 @@ const UserSupportPage = () => {
                 onSubmit={handleCreateTicket}
             />
         </>
-
     )
 }
 

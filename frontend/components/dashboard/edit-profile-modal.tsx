@@ -119,15 +119,15 @@ function EditProfileForm({
       aria-label='Edit Profile'
       onClick={onClose}
       style={{ fontFamily: "var(--font-lato), 'Lato', sans-serif" }}
-      className='fixed inset-0 z-50 flex items-center justify-center bg-black/50 dark:bg-black/75 backdrop-blur-[2px] p-4 overflow-y-auto font-[family-name:var(--font-lato)]'
+      className='fixed inset-0 z-50 flex items-center justify-center bg-black/50 dark:bg-black/75 backdrop-blur-[2px] p-4 overflow-y-auto font-[family-name:var(--font-lato)] max-md:py-16'
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className='w-full max-w-[540px] rounded-[30px] bg-white dark:bg-[#0A0A0A] text-[#1e1e1e] dark:text-[#E0E0E0] border border-[#EFEFEF] dark:border-white/[0.06] shadow-2xl overflow-hidden my-auto'
+        className='w-full max-w-[540px] rounded-[30px] bg-white dark:bg-[#0A0A0A] text-[#1e1e1e] dark:text-[#E0E0E0] border border-[#EFEFEF] dark:border-white/[0.06] shadow-2xl overflow-hidden my-auto max-md:rounded-[32px]'
       >
         {/* Header */}
-        <div className='px-6 sm:px-8 pt-6 pb-5 border-b border-[#F2F2F2] dark:border-white/[0.06]'>
-          <h2 className='text-2xl sm:text-[26px] font-normal tracking-[-0.02em] text-[#1e1e1e] dark:text-[#E0E0E0]'>
+        <div className='px-6 sm:px-8 pt-6 pb-5 border-b border-[#F2F2F2] dark:border-white/[0.06] max-md:px-5 max-md:pt-5 max-md:pb-4'>
+          <h2 className='text-2xl sm:text-[26px] font-normal tracking-[-0.02em] text-[#1e1e1e] dark:text-[#E0E0E0] max-md:leading-8'>
             Edit Profile
           </h2>
         </div>
@@ -135,14 +135,14 @@ function EditProfileForm({
         {/* Form Body */}
         <form
           onSubmit={handleSubmit}
-          className='px-6 sm:px-8 py-6 flex flex-col gap-5'
+          className='px-6 sm:px-8 py-6 flex flex-col gap-5 max-md:gap-[18px] max-md:px-5 max-md:pt-8 max-md:pb-9'
         >
           {/* Row 1: First Name + Last name */}
           <div className='grid grid-cols-1 sm:grid-cols-2 gap-4'>
             <div className='flex flex-col gap-2'>
               <label
                 htmlFor='edit-profile-first-name'
-                className='text-[13px] font-normal text-[#1e1e1e] dark:text-[#E0E0E0]'
+                className='text-[13px] font-normal text-[#1e1e1e] dark:text-[#E0E0E0] max-md:leading-4'
               >
                 First Name
               </label>
@@ -168,7 +168,7 @@ function EditProfileForm({
             <div className='flex flex-col gap-2'>
               <label
                 htmlFor='edit-profile-last-name'
-                className='text-[13px] font-normal text-[#1e1e1e] dark:text-[#E0E0E0]'
+                className='text-[13px] font-normal text-[#1e1e1e] dark:text-[#E0E0E0] max-md:leading-4'
               >
                 Last name
               </label>
@@ -197,7 +197,7 @@ function EditProfileForm({
             <div className='flex items-center justify-between gap-2'>
               <label
                 htmlFor='edit-profile-email'
-                className='text-[13px] font-normal text-[#1e1e1e] dark:text-[#E0E0E0]'
+                className='text-[13px] font-normal text-[#1e1e1e] dark:text-[#E0E0E0] max-md:leading-4'
               >
                 Email Address
               </label>
@@ -230,7 +230,7 @@ function EditProfileForm({
           <div className='flex flex-col gap-2'>
             <label
               htmlFor='edit-profile-phone'
-              className='text-[13px] font-normal text-[#1e1e1e] dark:text-[#E0E0E0]'
+              className='text-[13px] font-normal text-[#1e1e1e] dark:text-[#E0E0E0] max-md:leading-4'
             >
               Phone number
             </label>
@@ -286,7 +286,7 @@ function EditProfileForm({
               />
             </div>
 
-            <div className='flex items-center justify-between gap-2 pt-0.5'>
+            <div className='flex items-center justify-between gap-2 pt-0.5 max-md:hidden'>
               <p className='text-xs font-normal text-[#525252] dark:text-[#5A5A5E]'>
                 This section will not be displayed publicly on the profile.
               </p>
@@ -298,12 +298,12 @@ function EditProfileForm({
           <div className='flex flex-col gap-2'>
             <label
               htmlFor='edit-profile-bio'
-              className='text-[13px] font-normal text-[#1e1e1e] dark:text-[#E0E0E0]'
+              className='text-[13px] font-normal text-[#1e1e1e] dark:text-[#E0E0E0] max-md:leading-4'
             >
               Bio
             </label>
 
-            <div className='min-h-[146px] rounded-[20px] bg-white dark:bg-[#0E0E0E] border border-[#ECECEC] dark:border-white/[0.08] p-4 flex items-start gap-3 focus-within:border-[#B8C4A8] dark:focus-within:border-white/[0.2] transition'>
+            <div className='min-h-[146px] rounded-[20px] bg-white dark:bg-[#0E0E0E] border border-[#ECECEC] dark:border-white/[0.08] p-4 flex items-start gap-3 focus-within:border-[#B8C4A8] dark:focus-within:border-white/[0.2] transition max-md:min-h-[126px]'>
               <Info className='size-4 stroke-[1.6] text-[#1e1e1e] dark:text-[#E0E0E0] mt-0.5 shrink-0' />
               <span
                 aria-hidden='true'
@@ -317,7 +317,7 @@ function EditProfileForm({
                 onChange={(e) =>
                   setForm((prev) => ({ ...prev, bio: e.target.value }))
                 }
-                className='w-full h-full min-h-[112px] bg-transparent text-sm text-[#1e1e1e] dark:text-[#E0E0E0] placeholder:text-[#B5B5B5] dark:placeholder:text-[#8E8E93] resize-none focus:outline-none'
+                className='w-full h-full min-h-[112px] bg-transparent text-sm text-[#1e1e1e] dark:text-[#E0E0E0] placeholder:text-[#B5B5B5] dark:placeholder:text-[#8E8E93] resize-none focus:outline-none max-md:h-[92px] max-md:min-h-0'
               />
             </div>
           </div>
@@ -325,11 +325,11 @@ function EditProfileForm({
           {error ? <p className='text-xs text-[#FF453A]'>{error}</p> : null}
 
           {/* Primary Lime Pill CTA */}
-          <div className='pt-1'>
+          <div className='pt-1 max-md:pt-0'>
             <button
               type='submit'
               disabled={isSaving}
-              className='w-full h-[52px] rounded-full bg-[#8CF000] hover:bg-[#82E000] active:scale-[0.995] disabled:opacity-60 text-[#1e1e1e] text-sm sm:text-[15px] font-normal flex items-center justify-center gap-2 transition cursor-pointer'
+              className='w-full h-[52px] rounded-full bg-[#8CF000] hover:bg-[#82E000] active:scale-[0.995] disabled:opacity-60 text-[#1e1e1e] text-sm sm:text-[15px] font-normal flex items-center justify-center gap-2 transition cursor-pointer max-md:h-9'
             >
               <span>{isSaving ? 'Saving changes...' : 'Save changes'}</span>
               <ArrowRight className='size-4 stroke-[1.8]' />

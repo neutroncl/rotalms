@@ -1,7 +1,14 @@
 'use client'
 
 import { useState } from 'react'
-import { SquarePen, Sparkles, BadgeCheck, Medal } from 'lucide-react'
+import {
+  ArrowUpRight,
+  BadgeCheck,
+  Check,
+  Medal,
+  Sparkles,
+  SquarePen,
+} from 'lucide-react'
 
 export interface StudentProfileCardProps {
   roleLabel?: string
@@ -83,11 +90,11 @@ export default function StudentProfileCard({
   const secondLineName = nameParts.length > 2 ? nameParts.slice(2).join(' ') : ''
 
   return (
-    <section className='relative bg-white dark:bg-[#0A0A0A] rounded-[32px] p-5 sm:p-6 border border-[#EFEFEF] dark:border-white/[0.04] overflow-hidden flex flex-col justify-between gap-6 h-full'>
+    <section className='relative bg-white dark:bg-[#0A0A0A] rounded-[32px] p-5 sm:p-6 border border-[#EFEFEF] dark:border-white/[0.04] overflow-hidden flex flex-col justify-between gap-6 h-full max-md:min-h-[399px] max-md:rounded-[32px] max-md:border-0 max-md:bg-[radial-gradient(120%_70%_at_50%_100%,#EEFFD9_0%,#F9FFF2_45%,#FFFFFF_78%)] max-md:p-2 max-md:pb-9 dark:max-md:bg-[#0A0A0A]'>
       {/* Top Ambient Confetti & Soft Tint Wash */}
       <div
         aria-hidden='true'
-        className='pointer-events-none absolute inset-x-0 top-0 h-64 overflow-hidden select-none'
+        className='pointer-events-none absolute inset-x-0 top-0 h-64 overflow-hidden select-none max-md:hidden'
       >
         {/* Light & Dark top glow */}
         <div
@@ -134,21 +141,22 @@ export default function StudentProfileCard({
             type='button'
             onClick={onEditClick}
             aria-label='Edit profile'
-            className='size-11 rounded-full bg-white/90 dark:bg-[#111111]/90 border border-[#EAEAEA] dark:border-white/[0.08] hover:border-[#CCCCCC] dark:hover:border-white/20 flex items-center justify-center text-[#262626] dark:text-white/90 transition cursor-pointer'
+            className='size-11 rounded-full bg-white/90 dark:bg-[#111111]/90 border border-[#EAEAEA] dark:border-white/[0.08] hover:border-[#CCCCCC] dark:hover:border-white/20 flex items-center justify-center text-[#262626] dark:text-white/90 transition cursor-pointer max-md:border-[#EFEFEF] max-md:bg-white max-md:text-[#1e1e1e]'
           >
-            <SquarePen className='size-4 stroke-[1.75]' />
+            <SquarePen className='hidden size-4 stroke-[1.75] md:block' />
+            <ArrowUpRight className='size-4 stroke-[1.75] md:hidden' />
           </button>
         ) : null}
       </div>
 
       {/* Center Avatar with Coral Progress Ring */}
       <div className='relative z-10 flex flex-col items-center -mt-3'>
-        <div className='relative size-[158px] flex items-center justify-center'>
+        <div className='relative size-[158px] flex items-center justify-center max-md:size-[120px]'>
           <svg
             width={ringSize}
             height={ringSize}
             viewBox={`0 0 ${ringSize} ${ringSize}`}
-            className='absolute inset-0 -rotate-90 pointer-events-none'
+            className='absolute inset-0 -rotate-90 pointer-events-none max-md:hidden'
           >
             {/* Subtle track */}
             <circle
@@ -172,7 +180,7 @@ export default function StudentProfileCard({
               strokeDasharray={`${dashLength} ${circumference}`}
             />
           </svg>
-          <div className='size-[132px] rounded-full overflow-hidden bg-[#1A1A1A] ring-2 ring-white dark:ring-[#0A0A0A]'>
+          <div className='size-[132px] rounded-full overflow-hidden bg-[#1A1A1A] ring-2 ring-white dark:ring-[#0A0A0A] max-md:size-[120px] max-md:ring-0'>
             <img
               src={imgSrc}
               alt={fullName}
@@ -180,12 +188,15 @@ export default function StudentProfileCard({
               className='w-full h-full object-cover'
             />
           </div>
+          <span className='pointer-events-none absolute -bottom-2.5 left-1/2 hidden size-[22px] -translate-x-1/2 items-center justify-center rounded-full bg-[#34C759] ring-2 ring-white max-md:flex dark:ring-[#0A0A0A]'>
+            <Check className='size-3.5 stroke-[3] text-[#0F1A00]' />
+          </span>
         </div>
 
         {/* Role + Name + Bio */}
-        <div className='mt-4 flex flex-col items-center text-center max-w-xs sm:max-w-sm'>
+        <div className='mt-4 flex flex-col items-center text-center max-w-xs sm:max-w-sm max-md:mt-9'>
           <div className='inline-flex items-center gap-1.5'>
-            <span className='text-xs sm:text-sm font-normal text-[#7A7A7E] dark:text-[#8E8E93]'>
+            <span className='text-xs sm:text-sm font-normal text-[#7A7A7E] dark:text-[#8E8E93] max-md:text-sm max-md:leading-5'>
               {roleLabel}
             </span>
             {!isEditing ? (
@@ -193,13 +204,13 @@ export default function StudentProfileCard({
                 type='button'
                 onClick={onEditRoleClick ?? onEditClick}
                 aria-label={`Edit ${roleLabel}`}
-                className='size-5 rounded-full inline-flex items-center justify-center text-[#8E8E93] dark:text-[#71717A] hover:text-[#111111] dark:hover:text-white hover:bg-[#F3F3F5] dark:hover:bg-white/[0.06] transition cursor-pointer'
+                className='size-5 rounded-full inline-flex items-center justify-center text-[#8E8E93] dark:text-[#71717A] hover:text-[#111111] dark:hover:text-white hover:bg-[#F3F3F5] dark:hover:bg-white/[0.06] transition cursor-pointer max-md:hidden'
               >
                 <SquarePen className='size-3 stroke-[1.75]' />
               </button>
             ) : null}
           </div>
-          <h1 className='mt-2 text-2xl sm:text-[32px] font-normal text-[#111111] dark:text-white leading-[1.18] tracking-[-0.02em]'>
+          <h1 className='mt-2 text-2xl sm:text-[32px] font-normal text-[#111111] dark:text-white leading-[1.18] tracking-[-0.02em] max-md:mt-0 max-md:leading-8'>
             {secondLineName ? (
               <>
                 <span className='block'>{firstLineName}</span>
@@ -209,14 +220,34 @@ export default function StudentProfileCard({
               fullName
             )}
           </h1>
-          <p className='mt-4 text-xs sm:text-[13.5px] font-light text-[#6E6E73] dark:text-[#8E8E93] leading-[1.55]'>
+          <p className='mt-4 text-xs sm:text-[13.5px] font-light text-[#6E6E73] dark:text-[#8E8E93] leading-[1.55] max-md:hidden'>
             {bio}
           </p>
         </div>
       </div>
 
+      {/* Mobile compact metrics (Figma mobile frame) */}
+      <div className='relative z-10 hidden items-center justify-center gap-16 pb-1 max-md:flex'>
+        <div className='flex items-baseline gap-2'>
+          <span className='font-numeric text-2xl leading-none font-normal text-[#111111] dark:text-white'>
+            {enrolledCount}
+          </span>
+          <span className='text-xs font-light text-[#7A7A7E] dark:text-[#8E8E93]'>
+            Enrolled
+          </span>
+        </div>
+        <div className='flex items-baseline gap-2'>
+          <span className='font-numeric text-2xl leading-none font-normal text-[#111111] dark:text-white'>
+            {completedCount}
+          </span>
+          <span className='text-xs font-light text-[#7A7A7E] dark:text-[#8E8E93]'>
+            Completed
+          </span>
+        </div>
+      </div>
+
       {/* Bottom 3-Column Metrics */}
-      <div className='relative z-10 grid grid-cols-3 items-center pt-2 pb-1'>
+      <div className='relative z-10 grid grid-cols-3 items-center pt-2 pb-1 max-md:hidden'>
         {/* Enrolled */}
         <div className='flex flex-col items-center justify-center gap-1.5 px-2'>
           <div className='size-9 rounded-full bg-[#FFF6E5] dark:bg-[#241B0C] flex items-center justify-center'>

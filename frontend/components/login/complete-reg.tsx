@@ -21,10 +21,10 @@ const CompleteRegistrationStep = ({
   return (
     <div className='flex flex-col gap-4 w-full'>
       <div className='flex flex-col gap-2'>
-        <Label htmlFor='first-name' className='text-xs font-medium text-foreground'>
+        <Label htmlFor='first-name' className='text-xs font-medium text-foreground max-md:pl-6'>
           First Name
         </Label>
-        <InputGroup className='h-12 rounded-full bg-white/90 border border-border/70 px-3'>
+        <InputGroup className='h-12 rounded-full bg-white/90 border border-border/70 px-3 max-md:h-[52px] max-md:rounded-[24px] max-md:border-[#EFEFEF] max-md:bg-white max-md:pr-4 max-md:pl-3'>
           <InputGroupAddon className='mr-2'>
             <FormFieldIcon icon={User} />
           </InputGroupAddon>
@@ -34,15 +34,16 @@ const CompleteRegistrationStep = ({
             value={firstName}
             disabled={disabled}
             onChange={(e) => onFirstNameChange(e.target.value)}
+            className='max-md:text-sm max-md:placeholder:text-[#CACACA]'
           />
         </InputGroup>
       </div>
 
       <div className='flex flex-col gap-2'>
-        <Label htmlFor='last-name' className='text-xs font-medium text-foreground'>
+        <Label htmlFor='last-name' className='text-xs font-medium text-foreground max-md:pl-6'>
           Last Name
         </Label>
-        <InputGroup className='h-12 rounded-full bg-white/90 border border-border/70 px-3'>
+        <InputGroup className='h-12 rounded-full bg-white/90 border border-border/70 px-3 max-md:h-[52px] max-md:rounded-[24px] max-md:border-[#EFEFEF] max-md:bg-white max-md:pr-4 max-md:pl-3'>
           <InputGroupAddon className='mr-2'>
             <FormFieldIcon icon={User} />
           </InputGroupAddon>
@@ -52,6 +53,7 @@ const CompleteRegistrationStep = ({
             value={lastName}
             disabled={disabled}
             onChange={(e) => onLastNameChange(e.target.value)}
+            className='max-md:text-sm max-md:placeholder:text-[#CACACA]'
           />
         </InputGroup>
       </div>

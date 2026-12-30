@@ -21,8 +21,8 @@ export default function AdminSectionPlaceholder({
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
   return (
-    <main className='min-h-screen w-full bg-[#F5F5F5] p-4 sm:p-6 lg:p-14 dark:bg-[#141414]'>
-      <div className='mx-auto flex w-full max-w-[1328px] flex-col gap-6'>
+    <main className='min-h-screen w-full bg-[#F5F5F5] p-4 sm:p-6 lg:p-8 dark:bg-[#141414]'>
+      <div className='mx-auto flex w-full max-w-[90rem] flex-col gap-5'>
         <WorkspaceHeader onMenuClick={() => setSidebarOpen(true)} />
 
         <section className='rounded-[28px] border border-[#EFEFEF] bg-white p-6 sm:p-8 dark:border-white/[0.04] dark:bg-[#0A0A0A]'>

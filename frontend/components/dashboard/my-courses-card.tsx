@@ -57,16 +57,6 @@ const DEFAULT_COURSES: MyCourseItem[] = [
     thumbnailUrl: '/images/avatars/avatar.jpg',
     statusGroup: 'Active',
   },
-  {
-    id: 'course-4',
-    lessonLabel: 'Lesson 8: Summary',
-    courseTitle: 'Creative Thinking Workshop',
-    statusBadge: 'Almost complete',
-    tone: 'almost-complete',
-    progressPercent: 95,
-    thumbnailUrl: '/images/avatars/avatar.jpg',
-    statusGroup: 'Active',
-  },
 ]
 
 function getBadgeClasses(tone: CourseStatusTone): string {
@@ -107,11 +97,11 @@ export default function MyCoursesCard({
   return (
     <section
       id={id}
-      className='bg-white dark:bg-[#0A0A0A] rounded-[28px] p-5 sm:p-6 border border-[#EFEFEF] dark:border-white/[0.04] flex flex-col justify-between h-full scroll-mt-6'
+      className='bg-white dark:bg-[#0A0A0A] rounded-[28px] p-5 sm:p-6 border border-[#EFEFEF] dark:border-white/[0.04] flex flex-col justify-between h-full scroll-mt-6 max-md:rounded-[32px] max-md:border-0 max-md:p-5 max-md:pb-0'
     >
       {/* Header */}
-      <div className='flex items-center justify-between gap-3 pb-4 border-b border-[#F2F2F2] dark:border-white/[0.05]'>
-        <h2 className='text-xl sm:text-[22px] font-normal text-[#111111] dark:text-white tracking-[-0.01em]'>
+      <div className='flex items-center justify-between gap-3 pb-4 border-b border-[#F2F2F2] dark:border-white/[0.05] max-md:px-2 max-md:pt-0 max-md:pb-3'>
+        <h2 className='text-xl sm:text-[22px] font-normal text-[#111111] dark:text-white tracking-[-0.01em] max-md:leading-7'>
           {title}
         </h2>
 
@@ -145,11 +135,11 @@ export default function MyCoursesCard({
             <div
               key={course.id}
               onClick={() => onCourseClick?.(course)}
-              className='py-4 first:pt-4 last:pb-1 flex items-center justify-between gap-4 sm:gap-6 group cursor-pointer'
+              className='py-4 first:pt-4 last:pb-1 flex items-center justify-between gap-4 sm:gap-6 group cursor-pointer max-md:gap-4 max-md:py-5'
             >
               {/* Left: Thumbnail + Lesson/Course/Badge */}
-              <div className='flex items-center gap-3.5 sm:gap-4 min-w-0 flex-1'>
-                <div className='w-20 sm:w-24 h-12 sm:h-14 rounded-xl overflow-hidden bg-[#141414] border border-[#EAEAEA] dark:border-white/[0.06] shrink-0'>
+              <div className='flex items-center gap-3.5 sm:gap-4 min-w-0 flex-1 max-md:gap-[18px]'>
+                <div className='w-20 sm:w-24 h-12 sm:h-14 rounded-xl overflow-hidden bg-[#141414] border border-[#EAEAEA] dark:border-white/[0.06] shrink-0 max-md:h-16 max-md:w-[114px]'>
                   {course.thumbnailUrl ? (
                     <img
                       src={course.thumbnailUrl}
@@ -159,18 +149,18 @@ export default function MyCoursesCard({
                   ) : null}
                 </div>
 
-                <div className='min-w-0 flex flex-col gap-1'>
-                  <span className='text-[11px] sm:text-xs font-light text-[#8E8E93] dark:text-[#71717A] truncate'>
+                <div className='min-w-0 flex flex-col gap-1 max-md:gap-0.5'>
+                  <span className='text-[11px] sm:text-xs font-light text-[#8E8E93] dark:text-[#71717A] truncate max-md:text-xs max-md:leading-4'>
                     {course.lessonLabel}
                   </span>
 
-                  <h3 className='text-sm sm:text-[15px] font-normal text-[#1A1A1A] dark:text-white truncate'>
+                  <h3 className='text-sm sm:text-[15px] font-normal text-[#1A1A1A] dark:text-white truncate max-md:text-sm max-md:leading-5'>
                     {course.courseTitle}
                   </h3>
 
-                  <div className='pt-0.5'>
+                  <div className='pt-0.5 max-md:pt-1'>
                     <span
-                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-normal leading-tight ${getBadgeClasses(course.tone)}`}
+                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-normal leading-tight max-md:px-3 max-md:py-1 max-md:text-xs max-md:leading-4 ${getBadgeClasses(course.tone)}`}
                     >
                       {course.statusBadge}
                     </span>
@@ -179,7 +169,7 @@ export default function MyCoursesCard({
               </div>
 
               {/* Right: Progress % + Track + Action Circle */}
-              <div className='flex items-center gap-4 sm:gap-6 shrink-0'>
+              <div className='flex items-center gap-4 sm:gap-6 shrink-0 max-md:hidden'>
                 <div className='w-20 sm:w-28 flex flex-col gap-2'>
                   <div className='flex items-baseline gap-1'>
                     <span className='font-numeric text-sm sm:text-[15px] font-normal text-[#111111] dark:text-white leading-none'>

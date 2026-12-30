@@ -119,14 +119,14 @@ export default function LessonsChartCard({
   return (
     <section
       style={{ fontFamily: "var(--font-lato), 'Lato', sans-serif" }}
-      className='bg-white dark:bg-[#0A0A0A] text-[#1e1e1e] dark:text-[#E0E0E0] rounded-[28px] p-5 sm:p-6 border border-[#EFEFEF] dark:border-white/[0.04] flex flex-col justify-between gap-4 flex-1 font-[family-name:var(--font-lato)]'
+      className='bg-white dark:bg-[#0A0A0A] text-[#1e1e1e] dark:text-[#E0E0E0] rounded-[28px] p-5 sm:p-6 border border-[#EFEFEF] dark:border-white/[0.04] flex flex-col justify-between gap-4 flex-1 font-[family-name:var(--font-lato)] max-md:flex-none max-md:gap-3 max-md:rounded-[32px] max-md:border-0 max-md:p-6'
     >
       {/* Header */}
       <div className='flex items-center justify-between gap-3'>
-        <h3 className='text-sm sm:text-[15px] font-normal text-[#1e1e1e] dark:text-[#E0E0E0]'>
+        <h3 className='text-sm sm:text-[15px] font-normal text-[#1e1e1e] dark:text-[#E0E0E0] max-md:text-xl max-md:leading-7'>
           {title}
         </h3>
-        <span className='text-xs font-light text-[#1e1e1e]/55 dark:text-[#E0E0E0]/55'>
+        <span className='text-xs font-light text-[#1e1e1e]/55 dark:text-[#E0E0E0]/55 max-md:text-sm'>
           {periodLabel}
         </span>
       </div>
@@ -139,11 +139,11 @@ export default function LessonsChartCard({
               fontFamily:
                 "var(--font-neue-machina), var(--font-lato), sans-serif",
             }}
-            className='font-[family-name:var(--font-neue-machina)] text-3xl sm:text-[34px] font-normal leading-none tracking-[-0.02em] text-[#1e1e1e] dark:text-[#E0E0E0] tabular-nums'
+            className='font-[family-name:var(--font-neue-machina)] text-3xl sm:text-[34px] font-normal leading-none tracking-[-0.02em] text-[#1e1e1e] dark:text-[#E0E0E0] tabular-nums max-md:text-[40px]'
           >
             {completedCount}
           </span>
-          <span className='text-xs font-light text-[#1e1e1e]/55 dark:text-[#E0E0E0]/55'>
+          <span className='text-xs font-light text-[#1e1e1e]/55 dark:text-[#E0E0E0]/55 max-md:text-base'>
             {unitLabel}
           </span>
         </div>
@@ -153,17 +153,18 @@ export default function LessonsChartCard({
             fontFamily:
               "var(--font-neue-machina), var(--font-lato), sans-serif",
           }}
-          className='font-[family-name:var(--font-neue-machina)] text-xs font-normal text-[#2EB85C] dark:text-[#34C759] tabular-nums'
+          className='font-[family-name:var(--font-neue-machina)] text-xs font-normal text-[#2EB85C] dark:text-[#34C759] tabular-nums max-md:text-sm'
         >
           {deltaLabel}
         </span>
       </div>
 
       {/* Vertical Grid Lines + Lime Curve */}
-      <div className='w-full overflow-hidden pt-1'>
+      <div className='w-full overflow-hidden pt-1 max-md:pt-0'>
         <svg
           viewBox={`0 0 ${svgW} ${svgH}`}
-          className='w-full h-auto block select-none'
+          preserveAspectRatio='none'
+          className='w-full h-auto block select-none max-md:h-[90px]'
           role='img'
           aria-label={`${title}: ${completedCount} ${unitLabel}`}
         >
