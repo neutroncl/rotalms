@@ -3,6 +3,7 @@
 import { ArrowUpRight, ArrowRight, ListVideo, CheckSquare } from 'lucide-react'
 
 export interface ContinueLearningCardProps {
+  id?: string
   title?: string
   courseTitle?: string
   lessonsCount?: number
@@ -14,6 +15,7 @@ export interface ContinueLearningCardProps {
 }
 
 export default function ContinueLearningCard({
+  id,
   title = 'Where You Left Off',
   courseTitle = 'Design thinking in product design',
   lessonsCount = 20,
@@ -26,7 +28,10 @@ export default function ContinueLearningCard({
   const clampedProgress = Math.max(0, Math.min(100, progressPercent))
 
   return (
-    <section className='bg-card dark:bg-[#0A0A0A] rounded-[28px] p-5 sm:p-6 border border-border/50 dark:border-white/[0.04] flex flex-col justify-between gap-5 h-full'>
+    <section
+      id={id}
+      className='bg-card dark:bg-[#0A0A0A] rounded-[28px] p-5 sm:p-6 border border-border/50 dark:border-white/[0.04] flex flex-col justify-between gap-5 h-full scroll-mt-6'
+    >
       {/* Header */}
       <div className='flex items-center justify-between gap-3'>
         <h2 className='text-lg sm:text-xl font-normal text-foreground tracking-[-0.01em]'>

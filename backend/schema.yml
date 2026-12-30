@@ -159,8 +159,9 @@ paths:
       operationId: v1_auth_otp_verify_create
       description: 'Validates the 6-digit OTP code for a given email. On success,
         burns the OTP and issues a SimpleJWT access/refresh token pair. Also returns
-        `profile_complete: false` if the user must finish onboarding. Every failure
-        returns the same generic error; a code is burned after 5 failed attempts.'
+        `profile_complete: false` if the user must finish onboarding and `is_admin`
+        so the frontend can pick the admin or student design. Every failure returns
+        the same generic error; a code is burned after 5 failed attempts.'
       summary: Verify OTP and exchange for JWT tokens
       tags:
       - Auth
@@ -191,14 +192,17 @@ paths:
                     refresh: eyJhbGciOiJIUzI1NiIsIn...
                     access: eyJhbGciOiJIUzI1NiIsIn...
                     profile_complete: true
+                    is_admin: false
                   summary: Returning User (Profile Complete)
                 NewUser(NeedsOnboarding):
                   value:
                     refresh: eyJhbGciOiJIUzI1NiIsIn...
                     access: eyJhbGciOiJIUzI1NiIsIn...
                     profile_complete: false
+                    is_admin: false
                   summary: New User (Needs Onboarding)
-          description: Authentication successful. Returns JWT pair and profile status.
+          description: Authentication successful. Returns JWT pair, profile status
+            and role flag.
         '400':
           description: Invalid, used, or expired OTP code.
         '429':
@@ -1602,8 +1606,12 @@ components:
         profile_complete:
           type: boolean
           description: If false, frontend must route user to profile onboarding.
+        is_admin:
+          type: boolean
+          description: True for staff or superuser accounts; selects the admin design.
       required:
       - access
+      - is_admin
       - profile_complete
       - refresh
     PaginatedCategoryList:
@@ -2232,11 +2240,15 @@ components:
         profile_complete:
           type: boolean
           readOnly: true
+        is_admin:
+          type: boolean
+          readOnly: true
       required:
       - avatar
       - bio
       - email
       - id
+      - is_admin
       - profile_complete
     UserProfileResponse:
       type: object
@@ -2268,6 +2280,9 @@ components:
         profile_complete:
           type: boolean
           readOnly: true
+        is_admin:
+          type: boolean
+          readOnly: true
         refresh:
           type: string
           readOnly: true
@@ -2280,6 +2295,7 @@ components:
       - bio
       - email
       - id
+      - is_admin
       - profile_complete
       - refresh
     UserProfileUpdate:

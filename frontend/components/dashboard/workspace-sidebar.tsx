@@ -12,6 +12,8 @@ import {
   LogOut,
 } from 'lucide-react'
 
+import { STUDENT_NAV_ITEMS } from '@/lib/navigation'
+
 export interface WorkspaceNavItem {
   id: string
   label: string
@@ -30,6 +32,8 @@ export interface WorkspaceSidebarProps {
   userEmail?: string
   avatarUrl?: string
   navItems?: WorkspaceNavItem[]
+  /** Admins also get a shortcut card to the admin panel. */
+  isAdmin?: boolean
   darkMode?: boolean
   onToggleDarkMode?: (nextDark: boolean) => void
   onInvoicesClick?: () => void
@@ -40,60 +44,10 @@ const DEFAULT_LOGO_SRC = '/images/logo.svg'
 const FALLBACK_LOGO_SRC = '/images/logo.svg'
 const DEFAULT_AVATAR_SRC = '/images/avatars/avatar.jpg'
 
-const DEFAULT_NAV_ITEMS: WorkspaceNavItem[] = [
-  {
-    id: 'dashboard',
-    label: 'Dashboard',
-    href: '/',
-    description: 'This section will not be displayed publicly on the profile.',
-  },
-  {
-    id: 'my-courses',
-    label: 'My Courses',
-    href: '/courses/uiux-product-design?view=enrolled',
-    description: 'This section will not be displayed publicly on the profile.',
-  },
-  {
-    id: 'live-sessions',
-    label: 'Live Sessions',
-    description: 'This section will not be displayed publicly on the profile.',
-  },
-  {
-    id: 'cart',
-    label: 'Cart',
-    href: '/cart',
-    description: 'Review your cart and complete checkout.',
-  },
-  {
-    id: 'resume-learning',
-    label: 'Resume Learning',
-    href: '/courses/uiux-product-design?view=enrolled',
-    description: 'This section will not be displayed publicly on the profile.',
-  },
-  {
-    id: 'quiz',
-    label: 'Quiz',
-    href: '/quiz',
-    description: 'Take a quiz and test your knowledge.',
-  },
-  {
-    id: 'quiz-review',
-    label: 'Quiz Review',
-    href: '/quiz/review',
-    description: 'Review your quiz answers and performance.',
-  },
-  {
-    id: 'certificates',
-    label: 'Certificates',
-    description: 'This section will not be displayed publicly on the profile.',
-  },
-  {
-    id: 'support',
-    label: 'Support',
-    href: '/support',
-    description: 'This section will not be displayed publicly on the profile.',
-  },
-]
+// Invoices already has a dedicated row at the bottom of the drawer.
+const DEFAULT_NAV_ITEMS: WorkspaceNavItem[] = STUDENT_NAV_ITEMS.filter(
+  (item) => item.id !== 'invoices'
+)
 
 function subscribeHtmlDarkClass(callback: () => void) {
   if (typeof document === 'undefined') return () => {}
@@ -120,6 +74,7 @@ export default function WorkspaceSidebar({
   userEmail = 'm.hoseyn.gm@gmail.com',
   avatarUrl = DEFAULT_AVATAR_SRC,
   navItems = DEFAULT_NAV_ITEMS,
+  isAdmin = false,
   darkMode,
   onToggleDarkMode,
   onInvoicesClick,
@@ -185,7 +140,19 @@ export default function WorkspaceSidebar({
     onToggleDarkMode?.(next)
   }
 
-  const items = navItems.length > 0 ? navItems : DEFAULT_NAV_ITEMS
+  const baseItems = navItems.length > 0 ? navItems : DEFAULT_NAV_ITEMS
+  const items: WorkspaceNavItem[] = isAdmin
+    ? [
+        {
+          id: 'admin-panel',
+          label: 'Admin Panel',
+          href: '/admin',
+          description:
+            'Manage platform users, payments, announcements and support.',
+        },
+        ...baseItems.filter((item) => item.id !== 'admin-panel'),
+      ]
+    : baseItems
 
   const handleInvoicesClick = () => {
     if (onInvoicesClick) {
@@ -222,7 +189,7 @@ export default function WorkspaceSidebar({
     >
       <aside
         onClick={(e) => e.stopPropagation()}
-        className='relative w-full max-w-[430px] h-full bg-white dark:bg-[#0A0A0A] text-[#1e1e1e] dark:text-[#E0E0E0] border-r border-[#EFEFEF] dark:border-white/[0.05] overflow-y-auto flex flex-col justify-between p-6 sm:p-7 shadow-2xl'
+        className='sidebar-scroll relative w-full max-w-[430px] h-full bg-white dark:bg-[#0A0A0A] text-[#1e1e1e] dark:text-[#E0E0E0] border-r border-[#EFEFEF] dark:border-white/[0.05] overflow-y-auto flex flex-col justify-between p-6 sm:p-7 shadow-2xl'
       >
         {/* Top-Left Ambient Lime/Olive Glow */}
         <div

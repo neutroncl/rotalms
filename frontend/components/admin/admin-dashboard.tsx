@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from 'react'
 
 import AdminSidebar, {
-  DEFAULT_ADMIN_NAV_ITEMS,
   type AdminNavItem,
 } from '@/components/layout/admin-sidebar'
 import WorkspaceHeader from '@/components/layout/workspace-header'
@@ -70,7 +69,7 @@ export default function AdminDashboard({
   userName = 'Mohammad Hossein Valizadeh',
   userEmail = 'm.hoseyn.gm@gmail.com',
   avatarUrl = '/images/figma/user-avatar.jpg',
-  navItems = DEFAULT_ADMIN_NAV_ITEMS,
+  navItems,
   supportTickets = DEFAULT_SUPPORT_TICKETS,
   payments = DEFAULT_PAYMENTS,
   defaultSidebarOpen = false,

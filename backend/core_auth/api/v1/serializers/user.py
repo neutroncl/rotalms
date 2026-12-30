@@ -31,6 +31,7 @@ class UserProfileSerializer(serializers.ModelSerializer):
     avatar = serializers.ImageField(read_only=True)
     bio = serializers.CharField(read_only=True)
     profile_complete = serializers.BooleanField(read_only=True)
+    is_admin = serializers.BooleanField(read_only=True)
 
     class Meta:
         model = User
@@ -42,6 +43,7 @@ class UserProfileSerializer(serializers.ModelSerializer):
             'avatar',
             'bio',
             'profile_complete',
+            'is_admin',
         ]
 
 

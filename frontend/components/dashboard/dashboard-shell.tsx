@@ -24,73 +24,15 @@ import {
   type ApiIssuedCertificate,
 } from '@/lib/api/certificates'
 import { listAllCourses, type ApiCourse } from '@/lib/api/courses'
+import {
+  extractSessionUser,
+  isAdminUser,
+  type SessionUser,
+} from '@/lib/auth/user'
 
-export interface CurrentUser {
-  first_name?: string
-  last_name?: string
-  email?: string
-  bio?: string
-  avatar?: string
-}
+export type CurrentUser = SessionUser
 
 const DEFAULT_AVATAR_SRC = '/images/avatars/avatar.jpg'
-
-function asString(value: unknown): string | undefined {
-  return typeof value === 'string' && value.trim().length > 0
-    ? value.trim()
-    : undefined
-}
-
-function extractUser(raw: unknown): CurrentUser | null {
-  if (!raw || typeof raw !== 'object') return null
-  const obj = raw as Record<string, unknown>
-
-  const nestedUser =
-    obj.user && typeof obj.user === 'object'
-      ? (obj.user as Record<string, unknown>)
-      : null
-  const nestedData =
-    obj.data && typeof obj.data === 'object'
-      ? (obj.data as Record<string, unknown>)
-      : null
-  const nestedDataUser =
-    nestedData?.user && typeof nestedData.user === 'object'
-      ? (nestedData.user as Record<string, unknown>)
-      : null
-
-  const candidate = nestedDataUser ?? nestedUser ?? nestedData ?? obj
-
-  const firstName =
-    asString(candidate.first_name) ?? asString(candidate.firstName)
-  const lastName =
-    asString(candidate.last_name) ?? asString(candidate.lastName)
-  const fullName =
-    asString(candidate.full_name) ??
-    asString(candidate.fullName) ??
-    asString(candidate.name)
-
-  let resolvedFirst = firstName
-  let resolvedLast = lastName
-
-  if (!resolvedFirst && fullName) {
-    const parts = fullName.split(/\s+/).filter(Boolean)
-    resolvedFirst = parts[0]
-    if (!resolvedLast && parts.length > 1) {
-      resolvedLast = parts.slice(1).join(' ')
-    }
-  }
-
-  return {
-    first_name: resolvedFirst,
-    last_name: resolvedLast,
-    email: asString(candidate.email),
-    bio: asString(candidate.bio),
-    avatar:
-      asString(candidate.avatar) ??
-      asString(candidate.avatar_url) ??
-      asString(candidate.profile_image),
-  }
-}
 
 export default function DashboardShell() {
   const router = useRouter()
@@ -121,7 +63,7 @@ export default function DashboardShell() {
         }
         if (!res.ok) return
         const data: unknown = await res.json()
-        const parsed = extractUser(data)
+        const parsed = extractSessionUser(data)
         if (!cancelled && parsed) {
           setUser(parsed)
         }
@@ -209,6 +151,7 @@ export default function DashboardShell() {
   const fullDisplayName = [user?.first_name?.trim(), user?.last_name?.trim()]
     .filter(Boolean)
     .join(' ')
+  const isAdmin = isAdminUser(user)
 
   return (
     <main className='min-h-screen w-full bg-[#F5F5F5] dark:bg-[#141414] p-4 sm:p-6 lg:p-8'>
@@ -229,13 +172,14 @@ export default function DashboardShell() {
             />
             <div className='grid grid-cols-1 md:grid-cols-2 gap-5 flex-1'>
               <ContinueLearningCard
+                id='continue-learning'
                 courseTitle={
                   courses && courses.length > 0
                     ? (courses[0].title ?? undefined)
                     : undefined
                 }
               />
-              <UpcomingLivesCard />
+              <UpcomingLivesCard id='upcoming-lives' />
             </div>
           </div>
 
@@ -269,6 +213,7 @@ export default function DashboardShell() {
         <div className='grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch'>
           <div className='lg:col-span-8'>
             <MyCoursesCard
+              id='my-courses'
               courses={courseItems}
               onCourseClick={(course) =>
                 router.push(`/courses/${encodeURIComponent(course.id)}`)
@@ -277,6 +222,7 @@ export default function DashboardShell() {
           </div>
           <div className='lg:col-span-4'>
             <CompletedCoursesCard
+              id='certificates'
               items={completedItems}
               onSelectCourse={handleSelectCertificate}
             />
@@ -287,6 +233,7 @@ export default function DashboardShell() {
       <WorkspaceSidebar
         open={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
+        isAdmin={isAdmin}
         userName={fullDisplayName || displayFirstName}
         userEmail={user?.email}
         avatarUrl={user?.avatar || DEFAULT_AVATAR_SRC}

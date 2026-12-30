@@ -14,7 +14,6 @@ import {
 import { cn } from '@/lib/utils'
 
 import AdminSidebar, {
-  DEFAULT_ADMIN_NAV_ITEMS,
   type AdminNavItem,
 } from '@/components/layout/admin-sidebar'
 import WorkspaceHeader from '@/components/layout/workspace-header'
@@ -236,7 +235,7 @@ export default function QuizReview({
   userName = 'Mohammad Hossein Valizadeh',
   userEmail = 'm.hoseyn.gm@gmail.com',
   avatarUrl = '/images/figma/user-avatar.jpg',
-  navItems = DEFAULT_ADMIN_NAV_ITEMS,
+  navItems,
   scorePercent = '85%',
   answered = '10',
   totalQuestions = '15',

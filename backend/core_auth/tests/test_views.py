@@ -112,9 +112,25 @@ class OTPVerifyViewTests(TestCase):
         self.assertIn("refresh", response.data)
         self.assertIn("access", response.data)
         self.assertFalse(response.data["profile_complete"])
+        self.assertFalse(response.data["is_admin"])
 
         self.otp.refresh_from_db()
         self.assertTrue(self.otp.is_used)
+
+    def test_verify_returns_is_admin_for_staff_user(self):
+        self.user.is_staff = True
+        self.user.save(update_fields=["is_staff"])
+
+        response = self.client.post(
+            "/api/v1/auth/otp/verify/",
+            {"email": self.user.email, "code": self.otp.code},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.data["is_admin"])
+        self.assertNotIn("is_staff", response.data)
+        self.assertNotIn("is_superuser", response.data)
 
     def test_verify_accepts_case_insensitive_email(self):
         response = self.client.post(
@@ -288,6 +304,24 @@ class UserProfileViewTests(TestCase):
         self.assertEqual(response.data["email"], self.user.email)
         self.assertNotIn("refresh", response.data)
         self.assertNotIn("access", response.data)
+
+    def test_get_me_returns_is_admin_single_role_flag(self):
+        self.client.force_authenticate(self.user)
+        student_response = self.client.get("/api/v1/auth/me/")
+        self.assertFalse(student_response.data["is_admin"])
+        self.assertNotIn("is_staff", student_response.data)
+        self.assertNotIn("is_superuser", student_response.data)
+
+        admin = User.objects.create_user(
+            email="admin@example.com",
+            is_staff=True,
+            is_superuser=True,
+        )
+        self.client.force_authenticate(admin)
+        admin_response = self.client.get("/api/v1/auth/me/")
+        self.assertTrue(admin_response.data["is_admin"])
+        self.assertNotIn("is_staff", admin_response.data)
+        self.assertNotIn("is_superuser", admin_response.data)
 
     def test_patch_me_completes_profile(self):
         self.client.force_authenticate(self.user)

@@ -13,6 +13,7 @@ export interface CompletedCourseItem {
 }
 
 export interface CompletedCoursesCardProps {
+  id?: string
   title?: string
   items?: CompletedCourseItem[]
   onSelectCourse?: (course: CompletedCourseItem) => void
@@ -46,6 +47,7 @@ const DEFAULT_COMPLETED_COURSES: CompletedCourseItem[] = [
 ]
 
 export default function CompletedCoursesCard({
+  id,
   title = 'Completed Courses',
   items = DEFAULT_COMPLETED_COURSES,
   onSelectCourse,
@@ -55,7 +57,10 @@ export default function CompletedCoursesCard({
   const current = list[activeIndex] ?? list[0]
 
   return (
-    <section className='bg-white dark:bg-[#0A0A0A] rounded-[28px] p-5 sm:p-6 border border-[#EFEFEF] dark:border-white/[0.04] flex flex-col justify-between gap-4 h-full'>
+    <section
+      id={id}
+      className='bg-white dark:bg-[#0A0A0A] rounded-[28px] p-5 sm:p-6 border border-[#EFEFEF] dark:border-white/[0.04] flex flex-col justify-between gap-4 h-full scroll-mt-6'
+    >
       {/* Header */}
       <h2 className='text-xl sm:text-[22px] font-normal text-[#111111] dark:text-white tracking-[-0.01em]'>
         {title}

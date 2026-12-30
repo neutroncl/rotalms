@@ -66,5 +66,10 @@ class User(AbstractBaseUser, PermissionsMixin):
         """Determines if the progressive profiling step is finished."""
         return bool(self.first_name and self.last_name)
 
+    @property
+    def is_admin(self) -> bool:
+        """Single role flag for the frontend to pick the admin vs student UI."""
+        return bool(self.is_staff or self.is_superuser)
+
     def __str__(self):
         return self.email

@@ -17,6 +17,7 @@ export interface LiveSessionItem {
 }
 
 export interface UpcomingLivesCardProps {
+  id?: string
   title?: string
   sessions?: LiveSessionItem[]
   onJoinClick?: (session: LiveSessionItem) => void
@@ -62,6 +63,7 @@ const DEFAULT_SESSIONS: LiveSessionItem[] = [
 ]
 
 export default function UpcomingLivesCard({
+  id,
   title = 'Upcoming Lives',
   sessions = DEFAULT_SESSIONS,
   onJoinClick,
@@ -71,7 +73,10 @@ export default function UpcomingLivesCard({
   const current = safeSessions[activeIndex] ?? safeSessions[0]
 
   return (
-    <section className='bg-card dark:bg-[#0A0A0A] rounded-[28px] p-5 sm:p-6 border border-border/50 dark:border-white/[0.04] flex flex-col justify-between gap-4 h-full'>
+    <section
+      id={id}
+      className='bg-card dark:bg-[#0A0A0A] rounded-[28px] p-5 sm:p-6 border border-border/50 dark:border-white/[0.04] flex flex-col justify-between gap-4 h-full scroll-mt-6'
+    >
       {/* Header */}
       <h2 className='text-lg sm:text-xl font-normal text-foreground tracking-[-0.01em]'>
         {title}

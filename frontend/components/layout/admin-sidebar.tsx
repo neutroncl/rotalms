@@ -6,6 +6,8 @@ import { useTheme } from 'next-themes'
 import { ArrowRight, ChevronRight, LogIn, Moon, X } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
+import { ADMIN_NAV_ITEMS, STUDENT_NAV_ITEMS } from '@/lib/navigation'
+import { useCurrentUser } from '@/lib/auth/use-current-user'
 
 export interface AdminNavItem {
   id: string
@@ -14,26 +16,13 @@ export interface AdminNavItem {
   onClick?: () => void
 }
 
-export const DEFAULT_ADMIN_NAV_ITEMS: AdminNavItem[] = [
-  { id: 'dashboard', label: 'Dashboard', href: '/admin' },
-  { id: 'user-management', label: 'User Management' },
-  { id: 'activity-tracker', label: 'Activity Tracker' },
-  { id: 'payments', label: 'Payments', href: '/admin/payments' },
-  { id: 'support', label: 'Support', href: '/admin/support' },
-  { id: 'transactions', label: 'Transactions', href: '/payments/history' },
-  { id: 'asset-library', label: 'Asset Library' },
-  { id: 'live-stream', label: 'Live stream' },
-  { id: 'announcement', label: 'Announcement', href: '/admin/announcements' },
-  { id: 'cart', label: 'Cart', href: '/cart' },
-  {
-    id: 'course',
-    label: 'Course',
-    href: '/courses/uiux-product-design',
-  },
-  { id: 'checkout', label: 'Checkout', href: '/checkout/verified' },
-  { id: 'quiz', label: 'Quiz', href: '/quiz' },
-  { id: 'quiz-review', label: 'Quiz Review', href: '/quiz/review' },
-]
+export const DEFAULT_ADMIN_NAV_ITEMS: AdminNavItem[] = ADMIN_NAV_ITEMS.map(
+  ({ id, label, href }) => ({ id, label, href })
+)
+
+export const DEFAULT_STUDENT_NAV_ITEMS: AdminNavItem[] = STUDENT_NAV_ITEMS.map(
+  ({ id, label, href }) => ({ id, label, href })
+)
 
 export interface AdminSidebarProps {
   open: boolean
@@ -66,7 +55,7 @@ export default function AdminSidebar({
   userName = 'Mohammad Hossein Valizadeh',
   userEmail = 'm.hoseyn.gm@gmail.com',
   avatarUrl = DEFAULT_AVATAR_SRC,
-  navItems = DEFAULT_ADMIN_NAV_ITEMS,
+  navItems,
   darkMode,
   onToggleDarkMode,
   onLogoutClick,
@@ -84,6 +73,9 @@ export default function AdminSidebar({
   } | null>(null)
 
   const { resolvedTheme, setTheme } = useTheme()
+  const { isAdmin } = useCurrentUser()
+  const resolvedNavItems =
+    navItems ?? (isAdmin ? DEFAULT_ADMIN_NAV_ITEMS : DEFAULT_STUDENT_NAV_ITEMS)
 
   useEffect(() => {
     if (!open) return
@@ -139,7 +131,7 @@ export default function AdminSidebar({
     >
       <aside
         onClick={(event) => event.stopPropagation()}
-        className='relative flex h-full w-full max-w-[549px] flex-col gap-6 overflow-y-auto bg-white px-8 pt-16 pb-16 text-[#1e1e1e] shadow-2xl dark:bg-[#0A0A0A] dark:text-[#E0E0E0]'
+        className='sidebar-scroll relative flex h-full w-full max-w-[549px] flex-col gap-6 overflow-y-auto bg-white px-8 pt-16 pb-16 text-[#1e1e1e] shadow-2xl dark:bg-[#0A0A0A] dark:text-[#E0E0E0]'
       >
         {/* Top-left lime glow: 230px circle #95FF00 blurred */}
         <div
@@ -181,7 +173,7 @@ export default function AdminSidebar({
           </div>
 
           <div className='grid grid-cols-2 gap-2'>
-            {navItems.map((item) => {
+            {resolvedNavItems.map((item) => {
               const itemClassName =
                 'group flex h-[81px] cursor-pointer items-center rounded-[16px] bg-[#FAFAFA] px-6 py-8 text-left text-[#1e1e1e] transition hover:bg-[#F4F4F5] dark:bg-[#111111] dark:text-[#E0E0E0] dark:hover:bg-[#161616]'
 

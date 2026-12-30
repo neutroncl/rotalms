@@ -13,6 +13,7 @@ import LoginFooter from '@/components/login/footer'
 import { LOGIN_STEP_CONFIG, maskEmail } from '@/components/login/config'
 import { LOGIN_STEPS } from '@/types/auth'
 import { AUTH_ENDPOINTS } from '@/lib/api/endpoints/auth'
+import { extractSessionUser, isAdminUser } from '@/lib/auth/user'
 
 type JsonRecord = Record<string, unknown>
 
@@ -22,6 +23,10 @@ function asRecord(value: unknown): JsonRecord | null {
 
 function asNonEmptyString(value: unknown): string | null {
     return typeof value === 'string' && value.length > 0 ? value : null
+}
+
+function isAdminPayload(payload: JsonRecord): boolean {
+    return isAdminUser(extractSessionUser(payload))
 }
 
 function isProfileComplete(payload: JsonRecord): boolean {
@@ -128,7 +133,7 @@ const LoginForm = () => {
             if (!isProfileComplete(data)) {
                 setCurrentStep('reg')
             } else {
-                window.location.replace('/')
+                window.location.replace(isAdminPayload(data) ? '/admin' : '/')
             }
         } catch (err) {
             setError(
@@ -153,7 +158,7 @@ const LoginForm = () => {
 
         setLoading(true)
         try {
-            await callAuthEndpoint<JsonRecord>(
+            const data = await callAuthEndpoint<JsonRecord>(
                 AUTH_ENDPOINTS.UPDATE_PROFILE_PARTIAL,
                 {
                     first_name: cleanFirst,
@@ -161,7 +166,7 @@ const LoginForm = () => {
                 }
             )
 
-            window.location.replace('/')
+            window.location.replace(isAdminPayload(data) ? '/admin' : '/')
         } catch (err) {
             setError(err instanceof Error ? err.message : 'Failed to complete profile.')
         } finally {

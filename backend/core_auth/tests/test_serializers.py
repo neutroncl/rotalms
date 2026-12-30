@@ -66,6 +66,29 @@ class UserProfileSerializerTests(TestCase):
         self.assertNotIn("refresh", data)
         self.assertNotIn("access", data)
 
+    def test_profile_serializer_exposes_single_is_admin_flag(self):
+        student = User.objects.create_user(email="student@example.com")
+        staff = User.objects.create_user(email="staff@example.com", is_staff=True)
+        superuser = User.objects.create_user(
+            email="admin@example.com",
+            is_staff=True,
+            is_superuser=True,
+        )
+        superuser_only = User.objects.create_user(
+            email="superuser@example.com",
+            is_superuser=True,
+        )
+
+        self.assertFalse(UserProfileSerializer(student).data["is_admin"])
+        self.assertTrue(UserProfileSerializer(staff).data["is_admin"])
+        self.assertTrue(UserProfileSerializer(superuser).data["is_admin"])
+        self.assertTrue(UserProfileSerializer(superuser_only).data["is_admin"])
+
+        # Only the single role flag is exposed, not the raw Django flags.
+        data = UserProfileSerializer(superuser).data
+        self.assertNotIn("is_staff", data)
+        self.assertNotIn("is_superuser", data)
+
 
 class UserProfileResponseSerializerTests(TestCase):
 

@@ -17,6 +17,7 @@ export interface MyCourseItem {
 }
 
 export interface MyCoursesCardProps {
+  id?: string
   title?: string
   courses?: MyCourseItem[]
   filters?: string[]
@@ -80,6 +81,7 @@ function getBadgeClasses(tone: CourseStatusTone): string {
 }
 
 export default function MyCoursesCard({
+  id,
   title = 'My Courses',
   courses = DEFAULT_COURSES,
   filters = ['Active', 'All'],
@@ -103,7 +105,10 @@ export default function MyCoursesCard({
   const displayItems = visibleCourses.length > 0 ? visibleCourses : list
 
   return (
-    <section className='bg-white dark:bg-[#0A0A0A] rounded-[28px] p-5 sm:p-6 border border-[#EFEFEF] dark:border-white/[0.04] flex flex-col justify-between h-full'>
+    <section
+      id={id}
+      className='bg-white dark:bg-[#0A0A0A] rounded-[28px] p-5 sm:p-6 border border-[#EFEFEF] dark:border-white/[0.04] flex flex-col justify-between h-full scroll-mt-6'
+    >
       {/* Header */}
       <div className='flex items-center justify-between gap-3 pb-4 border-b border-[#F2F2F2] dark:border-white/[0.05]'>
         <h2 className='text-xl sm:text-[22px] font-normal text-[#111111] dark:text-white tracking-[-0.01em]'>

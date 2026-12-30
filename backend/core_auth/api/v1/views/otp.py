@@ -121,7 +121,8 @@ class OTPRequestView(views.APIView):
         description=(
                 "Validates the 6-digit OTP code for a given email. On success, burns the OTP "
                 "and issues a SimpleJWT access/refresh token pair. "
-                "Also returns `profile_complete: false` if the user must finish onboarding. "
+                "Also returns `profile_complete: false` if the user must finish onboarding and "
+                "`is_admin` so the frontend can pick the admin or student design. "
                 "Every failure returns the same generic error; a code is burned after "
                 f"{OTP.MAX_ATTEMPTS} failed attempts."
         ),
@@ -136,9 +137,12 @@ class OTPRequestView(views.APIView):
                         "profile_complete": serializers.BooleanField(
                             help_text="If false, frontend must route user to profile onboarding."
                         ),
+                        "is_admin": serializers.BooleanField(
+                            help_text="True for staff or superuser accounts; selects the admin design."
+                        ),
                     },
                 ),
-                description="Authentication successful. Returns JWT pair and profile status.",
+                description="Authentication successful. Returns JWT pair, profile status and role flag.",
                 examples=[
                     OpenApiExample(
                         "Returning User (Profile Complete)",
@@ -146,6 +150,7 @@ class OTPRequestView(views.APIView):
                             "refresh": "eyJhbGciOiJIUzI1NiIsIn...",
                             "access": "eyJhbGciOiJIUzI1NiIsIn...",
                             "profile_complete": True,
+                            "is_admin": False,
                         },
                     ),
                     OpenApiExample(
@@ -154,6 +159,7 @@ class OTPRequestView(views.APIView):
                             "refresh": "eyJhbGciOiJIUzI1NiIsIn...",
                             "access": "eyJhbGciOiJIUzI1NiIsIn...",
                             "profile_complete": False,
+                            "is_admin": False,
                         },
                     ),
                 ],
@@ -227,5 +233,6 @@ class OTPVerifyView(views.APIView):
         return Response({
             'refresh': str(refresh),
             'access': str(refresh.access_token),
-            'profile_complete': user.profile_complete
+            'profile_complete': user.profile_complete,
+            'is_admin': user.is_admin,
         }, status=status.HTTP_200_OK)
